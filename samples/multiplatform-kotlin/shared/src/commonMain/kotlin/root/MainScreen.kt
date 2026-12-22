@@ -1,6 +1,4 @@
 // Modified by kntp contributors.
-@file:OptIn(kotlin.time.ExperimentalTime::class)
-
 package root
 
 import androidx.compose.foundation.layout.Arrangement
