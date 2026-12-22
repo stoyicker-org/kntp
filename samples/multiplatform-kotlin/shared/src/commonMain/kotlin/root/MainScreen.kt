@@ -1,6 +1,4 @@
 // Modified for kntp from TIDAL NetworkTime.
-@file:OptIn(kotlin.time.ExperimentalTime::class)
-
 package root
 
 import androidx.compose.foundation.layout.Arrangement

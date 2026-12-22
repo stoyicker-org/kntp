@@ -16,7 +16,7 @@ internal class SyncEnable(
   private val ntpServers: Iterable<NTPServer>,
   private val referenceClock: ReferenceClock,
 ) : () -> Unit {
-  override operator fun invoke() = with(mutableState) {
+  override operator fun invoke(): Unit = with(mutableState) {
     val job = job
     if (job != null && !job.isCancelled) {
       return
