@@ -1,11 +1,17 @@
 // Modified for kntp from TIDAL NetworkTime.
 plugins {
+  alias(libs.plugins.android.library)
   alias(libs.plugins.compose)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
+  android {
+    namespace = "io.github.stoyickerorg.kntp.sample.shared"
+    compileSdk = 37
+    minSdk = 26
+  }
   applyDefaultHierarchyTemplate()
   jvm()
   listOf(
@@ -24,9 +30,9 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
-      implementation(compose.runtime)
-      implementation(compose.foundation)
-      implementation(compose.material3)
+      implementation(libs.compose.runtime)
+      implementation(libs.compose.foundation)
+      implementation(libs.compose.material3)
       implementation(libs.kotlinx.coroutines.core)
       implementation(project(":kntp"))
     }

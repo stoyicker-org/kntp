@@ -4,7 +4,6 @@ import java.nio.file.Paths
 rootProject.name = "kntp"
 
 pluginManagement {
-  includeBuild("buildlogic")
   repositories {
     google()
     gradlePluginPortal()

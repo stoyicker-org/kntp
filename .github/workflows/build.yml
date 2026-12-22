@@ -21,8 +21,8 @@ jobs:
       - run: python3 .scripts/github/check-dependencies.py
       - uses: ./.github/actions/runGradleTask
         with:
-          task: :kntp:jvmTest :kntp:jvmJar :kntp:bundleReleaseAar
-      - run: python3 .scripts/github/check-jvm.py kntp/build/libs/kntp-jvm.jar kntp/build/outputs/aar/kntp-release.aar
+          task: :kntp:jvmTest :kntp:jvmJar :kntp:bundleAndroidMainAar
+      - run: python3 .scripts/github/check-jvm.py kntp/build/libs/kntp-jvm.jar kntp/build/outputs/aar/kntp.aar
   barrier-build:
     if: always()
     runs-on: ubuntu-latest
