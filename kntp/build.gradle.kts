@@ -25,3 +25,12 @@ kotlin {
     }
   }
 }
+
+// Keep the license with Maven artifacts when copied out of the repository.
+tasks.withType<Jar>().configureEach {
+  from(rootProject.files("LICENSE", "NOTICE")) { into("META-INF") }
+}
+
+tasks.withType<Zip>().matching { it.name.matches(Regex("bundle.*Aar")) }.configureEach {
+  from(rootProject.files("LICENSE", "NOTICE")) { into("META-INF") }
+}
