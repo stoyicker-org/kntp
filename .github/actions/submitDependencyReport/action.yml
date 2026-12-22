@@ -14,7 +14,7 @@ runs:
     - uses: actions/setup-java@v4.2.1
       with:
         distribution: temurin
-        java-version: 17
+        java-version: 25
         cache: gradle
     - run: .scripts/dependency_report_generate.sh -m ${{ inputs.module }} -c allSourceSetsCompileDependenciesMetadata > dependencies_${{ inputs.module }}_raw
       shell: bash
