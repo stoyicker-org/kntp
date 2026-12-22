@@ -20,7 +20,7 @@ kotlin {
   }
   targets.filterIsInstance<KotlinNativeTarget>()
     .forEach {
-      it.compilations.configureEach { cinterops.create("NetworkFrameworkWorkaround") }
+      it.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
     }
   sourceSets {
     commonMain.dependencies {
