@@ -1,7 +1,8 @@
 // Modified by kntp contributors.
 package io.github.stoyickerorg.kntp
 
-import kotlin.native.ObjCName
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -27,21 +28,17 @@ import kotlin.time.Duration.Companion.seconds
  * dispersion higher than this will be discarded.
  * @param dnsResolutionTimeout The timeout for DNS lookup for addresses from [hostName].
  */
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
 class NTPServer(
   val hostName: String,
-  @ObjCName(name = "queryConnectTimeoutMs")
   val queryConnectTimeout: Duration = 5.seconds,
-  @ObjCName(name = "queryReadTimeoutMs")
   val queryReadTimeout: Duration = 5.seconds,
   vararg val protocolFamilies: ProtocolFamily = arrayOf(ProtocolFamily.INET),
   val queriesPerResolvedAddress: Int = 3,
-  @ObjCName(name = "waitBetweenResolvedAddressQueriesMs")
   val waitBetweenResolvedAddressQueries: Duration = 2.seconds,
   val ntpVersion: NTPVersion = NTPVersion.FOUR,
-  @ObjCName(name = "maxRootDelayMs")
   val maxRootDelay: Duration = Duration.INFINITE,
-  @ObjCName(name = "maxRootDispersionMs")
   val maxRootDispersion: Duration = Duration.INFINITE,
-  @ObjCName(name = "dnsResolutionTimeoutMs")
   val dnsResolutionTimeout: Duration = 30.seconds,
 )
