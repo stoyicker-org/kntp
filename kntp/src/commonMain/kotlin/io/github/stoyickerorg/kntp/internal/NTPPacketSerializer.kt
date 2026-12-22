@@ -1,7 +1,6 @@
 // Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
-
 internal class NTPPacketSerializer {
   operator fun invoke(ntpPacket: NTPPacket) = ntpPacket.run {
     ByteArray(48).apply {

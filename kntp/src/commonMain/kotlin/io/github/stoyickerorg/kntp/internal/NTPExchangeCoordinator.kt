@@ -28,7 +28,10 @@ internal class NTPExchangeCoordinator(
         ntpUdpSocketOperations.exchange(buffer)
       }
       val returnTime = referenceClock.referenceEpochTime
-      ntpPacketDeserializer(buffer)?.let { NTPExchangeResult(returnTime, it) }
+      ntpPacketDeserializer(buffer)?.takeIf {
+        it.originateEpochTimestamp == ntpPacket.transmitEpochTimestamp &&
+          it.transmitEpochTimestamp.bits != 0L
+      }?.let { NTPExchangeResult(returnTime, it) }
     } catch (_: Throwable) {
       null
     } finally {
