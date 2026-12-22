@@ -25,7 +25,7 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: ./.github/actions/runGradleTask
         with:
-          task: :kntp:jvmTest :kntp:iosSimulatorArm64Test :kntp:assembleKNTPReleaseXCFramework
+          task: :kntp:verifyPublications :kntp:testAndroidHostTest :kntp:jvmTest :kntp:iosSimulatorArm64Test :kntp:assembleKNTPReleaseXCFramework
           preTaskString: -Pversion=$VERSION
       - run: .scripts/github/package-apple.sh
       - name: Publish signed Maven artifacts
