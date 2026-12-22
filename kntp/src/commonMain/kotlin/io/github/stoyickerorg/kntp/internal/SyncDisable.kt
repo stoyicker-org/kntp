@@ -2,7 +2,7 @@
 package io.github.stoyickerorg.kntp.internal
 
 internal class SyncDisable(private val mutableState: MutableState) : () -> Unit {
-  override operator fun invoke() = with(mutableState) {
+  override operator fun invoke(): Unit = with(mutableState) {
     val job = job ?: return
     if (!job.isCancelled) {
       job.cancel()
