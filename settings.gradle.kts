@@ -12,6 +12,7 @@ pluginManagement {
 }
 
 include(":kntp")
+include(":samples:android")
 listOf("android", "jvm", "shared")
   .forEach {
     include(":samples-multiplatform-kotlin-$it")
