@@ -1,25 +1,22 @@
 name: Build
 on:
+  pull_request:
+  merge_group:
   push:
-    branches:
-      - '**'
+    branches: [main]
+permissions:
+  contents: read
 jobs:
   build:
-    runs-on: macos-14-xlarge
-    strategy:
-      fail-fast: false
-      matrix:
-        xcodeversion: [ 15.1, 15.4 ]
+    runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4.1.6
-      - uses: maxim-lobanov/setup-xcode@v1.6.0
-        with:
-          xcode-version: ${{ matrix.xcodeversion }}
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/runGradleTask
         with:
-          task: assemble
+          task: assemble jvmTest iosSimulatorArm64Test
   barrier-build:
-    runs-on: ubuntu-22.04
-    needs: [ build ]
+    if: always()
+    runs-on: ubuntu-latest
+    needs: build
     steps:
-      - run: exit 0
+      - run: test "${{ needs.build.result }}" = success
