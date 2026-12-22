@@ -1,9 +1,8 @@
 // Modified for kntp from TIDAL NetworkTime.
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
-  alias(libs.plugins.buildlogic.kotlin.multiplatform.library)
+  id("buildlogic.kotlin.multiplatform.library")
   alias(libs.plugins.kotlin.serialization)
 }
 
@@ -13,12 +12,6 @@ buildlogicKotlinMultiplatformLibrary {
 }
 
 kotlin {
-  androidTarget {
-    compilerOptions {
-      jvmTarget.set(JvmTarget.JVM_1_8)
-    }
-    publishLibraryVariants("release")
-  }
   targets.filterIsInstance<KotlinNativeTarget>()
     .forEach {
       it.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
