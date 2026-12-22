@@ -1,3 +1,4 @@
+// Modified for kntp from TIDAL NetworkTime.
 package buildlogic
 
 import org.gradle.api.Project
@@ -35,7 +36,7 @@ open class KotlinMultiplatformLibraryPluginExtension @Inject constructor(
             binaryOption("bundleShortVersionString", version as String)
             binaryOption("bundleVersion", version as String)
             isStatic = true
-            freeCompilerArgs += listOf("-module-name", "TNT")
+            freeCompilerArgs += listOf("-module-name", "KNTP")
             xCFramework.add(this)
           }
       }

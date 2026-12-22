@@ -1,3 +1,4 @@
+// Modified for kntp from TIDAL NetworkTime.
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {

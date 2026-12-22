@@ -1,3 +1,4 @@
+// Modified for kntp from TIDAL NetworkTime.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -27,5 +28,5 @@ kotlin {
 android {
   compileSdk = 34
   defaultConfig.minSdk = 26
-  namespace = "com.tidal.networktime.sample.android"
+  namespace = "io.github.stoyicker_org.kntp.sample.android"
 }

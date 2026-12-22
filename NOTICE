@@ -1,0 +1,3 @@
+kntp is an independent fork of https://github.com/tidal-music/networktime.
+The kntp contributors modified the original distribution, including package names,
+public APIs, platform implementations, samples and build tooling.

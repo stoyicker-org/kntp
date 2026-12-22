@@ -1,3 +1,4 @@
+// Modified for kntp from TIDAL NetworkTime.
 package buildlogic
 
 import com.android.build.api.dsl.LibraryExtension
@@ -38,7 +39,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         .get()
         .pluginId,
     )
-    group = "com.tidal.networktime"
+    group = "io.github.stoyicker-org.kntp"
     configure<KotlinMultiplatformExtension> {
       applyDefaultHierarchyTemplate()
       androidTarget {
@@ -58,7 +59,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
     configure<LibraryExtension> {
       compileSdk = 34
       defaultConfig.minSdk = 26
-      namespace = "com.tidal.networktime${customExtension.androidNamespaceSuffix.getOrElse("")}"
+      namespace = "io.github.stoyicker_org.kntp${customExtension.androidNamespaceSuffix.getOrElse("")}"
     }
     configure<MavenPublishBaseExtension> {
       pom {
@@ -67,11 +68,11 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
           this@pom.description.set(customExtension.pomDescription.get())
         }
         inceptionYear.set("2023")
-        url.set("https://github.com/tidal-music/networktime")
+        url.set("https://github.com/stoyicker-org/kntp")
         developers {
           developer {
-            id.set("tidal")
-            name.set("TIDAL")
+            id.set("stoyicker")
+            name.set("stoyicker")
           }
         }
         licenses {
@@ -82,9 +83,9 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
           }
         }
         scm {
-          connection.set("scm:git:git://github.com/tidal-music/networktime.git")
-          developerConnection.set("scm:git:ssh://github.com:tidal-music/networktime.git")
-          url.set("https://github.com/tidal-music/networktime/tree/master")
+          connection.set("scm:git:git://github.com/stoyicker-org/kntp.git")
+          developerConnection.set("scm:git:ssh://github.com:stoyicker-org/kntp.git")
+          url.set("https://github.com/stoyicker-org/kntp/tree/main")
         }
       }
       configure(KotlinMultiplatform(JavadocJar.Empty(), true))

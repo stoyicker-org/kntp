@@ -1,3 +1,4 @@
+// Modified for kntp from TIDAL NetworkTime.
 plugins {
   alias(libs.plugins.compose)
   alias(libs.plugins.kotlin.compose)
@@ -15,7 +16,7 @@ kotlin {
     it.binaries
       .framework {
         baseName = project.name
-        binaryOption("bundleId", "TidalNetworkTimeSample")
+        binaryOption("bundleId", "KNTPSample")
         binaryOption("bundleShortVersionString", version as String)
         binaryOption("bundleVersion", version as String)
       }
@@ -28,7 +29,7 @@ kotlin {
       implementation(compose.material3)
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.datetime)
-      implementation(project(":networktime"))
+      implementation(project(":kntp"))
     }
   }
 }
