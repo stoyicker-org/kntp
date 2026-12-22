@@ -1,27 +1,24 @@
 # kntp maintenance
 
-## Upgrade all tools and dependencies
+## Upgrade checklist
 
-The release work moved the build to Kotlin 2.2.21 and Gradle 8.14.3.
-Use that as the starting point for a full upgrade to compatible stable versions.
-Keep each independently testable upgrade in a separate PR.
-
-- [ ] Inventory direct and transitive dependencies, plugins, scripts and CI pins.
-      Remove unused entries and document any versions that must stay pinned.
-- [ ] Align the JDK in SDKMAN, Gradle and CI. Refresh the Gradle wrapper scripts,
-      JAR, distribution and checksum, then address Gradle deprecations.
-- [ ] Upgrade Kotlin Multiplatform, Kotlin/Native, the serialization and Compose
-      compiler plugins, atomicfu, Android Gradle Plugin and build logic together
-      where their compatibility requirements overlap.
-- [ ] Update Android SDKs, build tools, AndroidX, the Compose BOM and Compose
-      Multiplatform for the Android, desktop and iOS samples.
-- [ ] Review Xcode, Swift tools, SDKs, deployment targets and native interop.
-      Check each supported architecture and retire obsolete workarounds.
-- [ ] Upgrade coroutines, datetime, serialization, Okio and test libraries.
-      Verify that existing saved clock estimates can still be read.
-- [ ] Update Maven publishing and signing plugins, ktlint, GitHub Actions,
-      CodeQL, runner images and dependency reporting tools.
-- [ ] Automate dependency update PRs for Gradle and GitHub Actions. Include
-      version pins outside the catalog in the maintenance review.
-- [ ] Run JVM and Apple tests, build all samples and inspect the published
-      metadata, Swift imports, licenses and release artifacts before tagging.
+- [x] Define the [compatibility policy](COMPATIBILITY.md) and check published
+      coordinates, bytecode, Android manifest, Apple slices and deployment targets.
+- [x] Align SDKMAN and CI on JDK 25. Refresh the Gradle wrapper, distribution
+      checksum and scripts. Run JVM tests on Java 8 and 25.
+- [x] Migrate the library to the Android KMP plugin, AGP 9.3.1 and SDK 37.
+      Use Gradle 9.7 and Kotlin 2.4.21 for the eight-slice Apple build.
+- [x] Upgrade coroutines, Okio and serialization. Remove unused atomicfu tooling
+      and replace kotlinx-datetime with kotlin.time. Test a legacy clock backup.
+- [x] Update Maven publishing, Actions and AndroidX Activity. Configure Dependabot
+      for Gradle and Actions and verify native variants before release.
+- [x] Add Linux x64 and arm64 targets and UDP loopback tests.
+- [ ] Verify the Swift example, Apple tests and deployment floors on Apple silicon.
+      Smoke-test the oldest supported and current OS versions before release.
+- [ ] Review Kotlin 2.5 as a separate major release. It cannot build macosX64
+      or tvosX64. Do not remove those variants from the compatibility line.
+- [ ] Review Compose runtime and foundation beyond 1.10.3 and Material 3 beyond
+      1.9.0 separately. Keep the iOS Intel simulator sample building.
+- [ ] Review remaining transitive dependencies, ktlint, dependency submission
+      scripts, CodeQL configuration, signing and runner image pins.
+- [ ] Verify Maven Central credentials and signing with a staging build.

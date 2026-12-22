@@ -84,5 +84,13 @@ def check(framework, source):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         probe = Path(tmp) / "Probe.swift"
-        probe.write_text("import KNTP\nfunc read(_ client: SNTPClient) { _ = client.epochTimeOrNullMs }\n")
+        # Compile the published usage example, including the nullable numeric bridge.
+        readme = Path("README.md").read_text()
+        example = readme.split("```swift\nimport KNTP\n", 1)[1].split("```", 1)[0]
+        probe.write_text(
+            "import KNTP\n"
+            "@available(iOS 13, tvOS 13, macOS 11, *)\n"
+            "func read() async throws {\n" + example +
+            "\n_ = (immediate, time)\n}\n"
+        )
         check(Path("KNTP.xcframework"), probe)
