@@ -48,9 +48,28 @@ Read `client.epochTimeOrNull` for the latest estimate or null. In a coroutine,
 Use a timeout if the device may stay offline. Both APIs return time since the Unix
 epoch as a Kotlin Duration.
 
-Use `SNTPClient.synchronizedClient(NTPServer("time.google.com"))` to start
+Use `SynchronizedSNTPClient(NTPServer("time.google.com"))` to start
 polling immediately. Stop it when the client is no longer needed.
 
 Swift and Objective-C use integer milliseconds for all timeouts, intervals and epoch
 values. Use `epochTimeOrNullMs` for a nullable number or await `epochTimeMs()`.
 For example, pass 64000 for a 64-second synchronization interval.
+
+In Kotlin, import `io.github.stoyickerorg.kntp.SynchronizedSNTPClient` to use the
+factory. It returns an ordinary `SNTPClient`. Synchronization starts asynchronously.
+
+The Swift framework exposes the factory through the companion object. For example,
+inside an async throwing function:
+
+```swift
+import KNTP
+
+let server = NTPServer.companion.withDefaults(hostName: "time.google.com")
+let servers = KotlinArray<NTPServer>(size: 1) { _ in server }
+let client = SNTPClient.companion.synchronizedClient(
+    ntpServers: servers, synchronizationIntervalMs: 64_000, backupFilePath: nil
+)
+defer { _ = client.disableSynchronization() }
+let immediate = client.epochTimeOrNullMs?.int64Value
+let time = try await client.epochTimeMs()
+```
