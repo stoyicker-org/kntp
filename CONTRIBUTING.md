@@ -44,4 +44,4 @@ python3 .scripts/github/check-apple.py
 
 The SwiftPM product exposes the Swift sources in `Sources/KNTP`. The
 `-PswiftPackage` flag gives the binary its own module name so that Swift callers
-only import `KNTP`. Standalone builds use the original `KNTP` framework name.
+import either `KNTP` or `KNTPMilliseconds`. Standalone builds use the original `KNTP` framework name.

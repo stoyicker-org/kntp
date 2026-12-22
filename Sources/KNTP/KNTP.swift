@@ -1,166 +1,141 @@
-import Foundation
-import KNTPCore
+import KNTPMilliseconds
 
-/// The address families allowed during DNS resolution.
-public enum ProtocolFamily: Sendable {
-    case inet, inet6
+public typealias NTPVersion = KNTPMilliseconds.NTPVersion
+public typealias ProtocolFamily = KNTPMilliseconds.ProtocolFamily
 
-    fileprivate var core: KNTPCore.ProtocolFamily {
-        switch self {
-        case .inet: return .inet
-        case .inet6: return .inet6
-        }
+@available(iOS 16, tvOS 16, macOS 13, *)
+private extension Duration {
+    // The native bridge accepts whole milliseconds. Avoid floating-point epoch conversions.
+    var wholeMilliseconds: Int64 {
+        let (seconds, attoseconds) = components
+        let (base, overflow) = seconds.multipliedReportingOverflow(by: 1_000)
+        let (value, carry) = base.addingReportingOverflow(attoseconds / 1_000_000_000_000_000)
+        if overflow || carry { return seconds < 0 ? .min : .max }
+        return value
     }
 }
 
-public enum NTPVersion: Sendable {
-    case zero, one, two, three, four
-
-    fileprivate var core: KNTPCore.NTPVersion {
-        switch self {
-        case .zero: return .zero
-        case .one: return .one
-        case .two: return .two
-        case .three: return .three
-        case .four: return .four
-        }
-    }
-}
-
-/// A unicast NTP source. Timeouts and delay limits are expressed in milliseconds.
+/// A unicast NTP source. A nil root delay or dispersion limit means unlimited.
+@available(iOS 16, tvOS 16, macOS 13, *)
 public struct NTPServer: Sendable {
-    public let hostName: String
-    public let queryConnectTimeoutMs: Int64
-    public let queryReadTimeoutMs: Int64
-    public let protocolFamilies: [ProtocolFamily]
-    public let queriesPerResolvedAddress: Int
-    public let waitBetweenResolvedAddressQueriesMs: Int64
-    public let ntpVersion: NTPVersion
-    public let maxRootDelayMs: Int64
-    public let maxRootDispersionMs: Int64
-    public let dnsResolutionTimeoutMs: Int64
+    fileprivate let server: KNTPMilliseconds.NTPServer
 
-    /// A limit of Int64.max corresponds to Kotlin's Duration.INFINITE.
     public init(
         hostName: String,
-        queryConnectTimeoutMs: Int64 = 5_000,
-        queryReadTimeoutMs: Int64 = 5_000,
+        queryConnectTimeout: Duration = .seconds(5),
+        queryReadTimeout: Duration = .seconds(5),
         protocolFamilies: [ProtocolFamily] = [.inet],
         queriesPerResolvedAddress: Int = 3,
-        waitBetweenResolvedAddressQueriesMs: Int64 = 2_000,
+        waitBetweenResolvedAddressQueries: Duration = .seconds(2),
         ntpVersion: NTPVersion = .four,
-        maxRootDelayMs: Int64 = .max,
-        maxRootDispersionMs: Int64 = .max,
-        dnsResolutionTimeoutMs: Int64 = 30_000
+        maxRootDelay: Duration? = nil,
+        maxRootDispersion: Duration? = nil,
+        dnsResolutionTimeout: Duration = .seconds(30)
     ) {
-        precondition(Int32(exactly: queriesPerResolvedAddress) != nil, "Query count must fit Int32")
-        self.hostName = hostName
-        self.queryConnectTimeoutMs = queryConnectTimeoutMs
-        self.queryReadTimeoutMs = queryReadTimeoutMs
-        self.protocolFamilies = protocolFamilies
-        self.queriesPerResolvedAddress = queriesPerResolvedAddress
-        self.waitBetweenResolvedAddressQueriesMs = waitBetweenResolvedAddressQueriesMs
-        self.ntpVersion = ntpVersion
-        self.maxRootDelayMs = maxRootDelayMs
-        self.maxRootDispersionMs = maxRootDispersionMs
-        self.dnsResolutionTimeoutMs = dnsResolutionTimeoutMs
-    }
-
-    fileprivate var core: KNTPCore.NTPServer {
-        KNTPCore.NTPServer(
+        server = KNTPMilliseconds.NTPServer(
             hostName: hostName,
-            queryConnectTimeoutMs: queryConnectTimeoutMs,
-            queryReadTimeoutMs: queryReadTimeoutMs,
-            protocolFamilies: kotlinArray(protocolFamilies.map(\.core)),
-            queriesPerResolvedAddress: Int32(queriesPerResolvedAddress),
-            waitBetweenResolvedAddressQueriesMs: waitBetweenResolvedAddressQueriesMs,
-            ntpVersion: ntpVersion.core,
-            maxRootDelayMs: maxRootDelayMs,
-            maxRootDispersionMs: maxRootDispersionMs,
-            dnsResolutionTimeoutMs: dnsResolutionTimeoutMs
+            queryConnectTimeoutMs: queryConnectTimeout.wholeMilliseconds,
+            queryReadTimeoutMs: queryReadTimeout.wholeMilliseconds,
+            protocolFamilies: protocolFamilies,
+            queriesPerResolvedAddress: queriesPerResolvedAddress,
+            waitBetweenResolvedAddressQueriesMs: waitBetweenResolvedAddressQueries.wholeMilliseconds,
+            ntpVersion: ntpVersion,
+            maxRootDelayMs: maxRootDelay?.wholeMilliseconds ?? .max,
+            maxRootDispersionMs: maxRootDispersion?.wholeMilliseconds ?? .max,
+            dnsResolutionTimeoutMs: dnsResolutionTimeout.wholeMilliseconds
         )
     }
-}
 
-private func kotlinArray<T: AnyObject>(_ values: [T]) -> KotlinArray<T> {
-    KotlinArray<T>(size: Int32(values.count)) { index in
-        values[(index as NSNumber).intValue]
+    public var hostName: String { server.hostName }
+    public var queryConnectTimeout: Duration { .milliseconds(server.queryConnectTimeoutMs) }
+    public var queryReadTimeout: Duration { .milliseconds(server.queryReadTimeoutMs) }
+    public var protocolFamilies: [ProtocolFamily] { server.protocolFamilies }
+    public var queriesPerResolvedAddress: Int { server.queriesPerResolvedAddress }
+    public var waitBetweenResolvedAddressQueries: Duration {
+        .milliseconds(server.waitBetweenResolvedAddressQueriesMs)
     }
+    public var ntpVersion: NTPVersion { server.ntpVersion }
+    public var maxRootDelay: Duration? {
+        server.maxRootDelayMs == .max ? nil : .milliseconds(server.maxRootDelayMs)
+    }
+    public var maxRootDispersion: Duration? {
+        server.maxRootDispersionMs == .max ? nil : .milliseconds(server.maxRootDispersionMs)
+    }
+    public var dnsResolutionTimeout: Duration { .milliseconds(server.dnsResolutionTimeoutMs) }
 }
 
 /// A clock that starts with network synchronization disabled.
+@available(iOS 16, tvOS 16, macOS 13, *)
 public final class SNTPClient {
     public let ntpServers: [NTPServer]
-    public let synchronizationIntervalMs: Int64
-    public let backupFilePath: String?
-    private let core: KNTPCore.SNTPClient
+    private let client: KNTPMilliseconds.SNTPClient
 
     public init(
         ntpServers: [NTPServer],
-        synchronizationIntervalMs: Int64 = 64_000,
+        synchronizationInterval: Duration = .seconds(64),
         backupFilePath: String? = nil
     ) {
-        precondition(synchronizationIntervalMs > 0, "Synchronization interval must be positive")
+        precondition(synchronizationInterval >= .milliseconds(1), "Minimum interval is 1 ms")
         self.ntpServers = ntpServers
-        self.synchronizationIntervalMs = synchronizationIntervalMs
-        self.backupFilePath = backupFilePath
-        core = KNTPCore.SNTPClient(
-            ntpServers: kotlinArray(ntpServers.map(\.core)),
-            synchronizationIntervalMs: synchronizationIntervalMs,
+        client = KNTPMilliseconds.SNTPClient(
+            ntpServers: ntpServers.map(\.server),
+            synchronizationIntervalMs: synchronizationInterval.wholeMilliseconds,
             backupFilePath: backupFilePath
         )
     }
 
     public convenience init(
         _ servers: NTPServer...,
-        synchronizationIntervalMs: Int64 = 64_000,
+        synchronizationInterval: Duration = .seconds(64),
         backupFilePath: String? = nil
     ) {
         self.init(
             ntpServers: servers,
-            synchronizationIntervalMs: synchronizationIntervalMs,
+            synchronizationInterval: synchronizationInterval,
             backupFilePath: backupFilePath
         )
     }
 
-    deinit { _ = core.disableSynchronization() }
+    public var synchronizationInterval: Duration { .milliseconds(client.synchronizationIntervalMs) }
+    public var backupFilePath: String? { client.backupFilePath }
 
-    /// Unix milliseconds, or nil until a backup or network estimate is available.
-    public var epochTimeOrNullMs: Int64? { core.epochTimeOrNullMs?.int64Value }
-
-    /// Waits for the first estimate if necessary and returns Unix milliseconds.
-    @available(iOS 13, tvOS 13, macOS 11, *)
-    public func epochTimeMs() async throws -> Int64 {
-        let value = try await core.epochTimeMs()
-        return (value as NSNumber).int64Value
+    /// Time since the Unix epoch, or nil until a clock estimate is available.
+    public var epochTimeOrNull: Duration? {
+        client.epochTimeOrNullMs.map { .milliseconds($0) }
     }
 
-    public func enableSynchronization() { _ = core.enableSynchronization() }
-    public func disableSynchronization() { _ = core.disableSynchronization() }
+    /// Waits for the first estimate if necessary and returns time since the Unix epoch.
+    public func epochTime() async throws -> Duration {
+        .milliseconds(try await client.epochTimeMs())
+    }
+
+    public func enableSynchronization() { client.enableSynchronization() }
+    public func disableSynchronization() { client.disableSynchronization() }
 }
 
 /// Starts polling immediately. The first estimate may still be pending on return.
+@available(iOS 16, tvOS 16, macOS 13, *)
 public func SynchronizedSNTPClient(
     _ servers: NTPServer...,
-    synchronizationIntervalMs: Int64 = 64_000,
+    synchronizationInterval: Duration = .seconds(64),
     backupFilePath: String? = nil
 ) -> SNTPClient {
     SynchronizedSNTPClient(
         ntpServers: servers,
-        synchronizationIntervalMs: synchronizationIntervalMs,
+        synchronizationInterval: synchronizationInterval,
         backupFilePath: backupFilePath
     )
 }
 
-/// Starts polling with a dynamically constructed server list.
+@available(iOS 16, tvOS 16, macOS 13, *)
 public func SynchronizedSNTPClient(
     ntpServers: [NTPServer],
-    synchronizationIntervalMs: Int64 = 64_000,
+    synchronizationInterval: Duration = .seconds(64),
     backupFilePath: String? = nil
 ) -> SNTPClient {
     let client = SNTPClient(
         ntpServers: ntpServers,
-        synchronizationIntervalMs: synchronizationIntervalMs,
+        synchronizationInterval: synchronizationInterval,
         backupFilePath: backupFilePath
     )
     client.enableSynchronization()

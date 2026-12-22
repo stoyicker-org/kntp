@@ -21,3 +21,10 @@ last compatible release for consumers.
 Check each native dependency's published variants before changing versions.
 Build on Apple silicon for Apple platforms. A single XCFramework contains all
 Apple slices and each Swift compiler imports the same archive.
+
+## SwiftPM products
+
+The native `Duration` API in `KNTP` requires iOS or tvOS 16 or macOS 13.
+`KNTPMilliseconds` keeps the original deployment floors. Both use the same
+XCFramework. The Swift API availability checks do not change the deployment
+targets of the Kotlin, Objective-C or other platform artifacts.
