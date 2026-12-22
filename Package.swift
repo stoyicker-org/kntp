@@ -4,20 +4,15 @@ import PackageDescription
 
 let package = Package(
   name: "KNTP",
-  platforms: [.iOS(.v12), .tvOS(.v12), .macOS(.v11)],
-  products: [
-    .library(name: "KNTP", targets: ["KNTP"]),
-    .library(name: "KNTPMilliseconds", targets: ["KNTPMilliseconds"])
-  ],
+  platforms: [.iOS(.v16), .tvOS(.v16), .macOS(.v13)],
+  products: [.library(name: "KNTP", targets: ["KNTP"])],
   targets: [
     .binaryTarget(name: "KNTPCore", path: "KNTPCore.xcframework"),
     .target(
-      name: "KNTPMilliseconds",
+      name: "KNTP",
       dependencies: ["KNTPCore"],
       linkerSettings: [.linkedFramework("Network"), .linkedFramework("CFNetwork")]
     ),
-    .target(name: "KNTP", dependencies: ["KNTPMilliseconds"]),
-    .testTarget(name: "KNTPMillisecondsTests", dependencies: ["KNTPMilliseconds"]),
     .testTarget(name: "KNTPTests", dependencies: ["KNTP"])
   ]
 )

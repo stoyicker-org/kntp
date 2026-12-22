@@ -79,20 +79,6 @@ to 64 seconds and the backup path to `nil`, as in Kotlin. A `nil` root delay
 or dispersion limit means unlimited. The bridge truncates durations toward
 zero to whole milliseconds. Use a synchronization interval of at least 1 ms.
 
-For older deployments, select the `KNTPMilliseconds` product instead. It uses
-`Int64` milliseconds and supports iOS 12, tvOS 12 and macOS 11. The async
-method requires iOS 13, tvOS 13 or macOS 11.
-
-```swift
-import KNTPMilliseconds
-
-let client = SynchronizedSNTPClient(NTPServer(hostName: "time.google.com"))
-defer { client.disableSynchronization() }
-
-let immediate: Int64? = client.epochTimeOrNullMs
-let time: Int64 = try await client.epochTimeMs()
-```
-
 ## Linux
 
 The Kotlin Multiplatform dependency selects Linux x64 and arm64 automatically.

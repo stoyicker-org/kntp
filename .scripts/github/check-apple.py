@@ -44,7 +44,7 @@ def targets(framework):
             yield sdk, arch, platform, variant, framework / library["LibraryIdentifier"]
 
 
-def check(framework, probes):
+def check(framework, source):
     apps = toolchains()
     if not apps:
         raise RuntimeError("No stable Xcode installation found")
@@ -71,7 +71,8 @@ def check(framework, probes):
                                    for v in minimums):
                 raise ValueError(f"{binary} {arch} exceeds {version} or lacks deployment metadata")
             os_name = "macosx" if platform == "macos" else platform
-            target = f"{arch}-apple-{os_name}{version}"
+            swift_version = "13.0" if platform == "macos" else "16.0"
+            target = f"{arch}-apple-{os_name}{swift_version}"
             if variant:
                 target += "-" + variant
             print(app.name, target, flush=True)
@@ -79,36 +80,26 @@ def check(framework, probes):
                 "xcrun", "--sdk", sdk, "swiftc", "-target", target,
                 "-sdk", sdk_info(sdk, "--show-sdk-path"), "-F", folder,
             ]
-            # Build in dependency order. Type-check both examples as external consumers.
-            for name, source in probes.items():
-                module = source.parent / f"{name}.swiftmodule"
-                subprocess.run(compiler + [
-                    "-emit-module", "-module-name", name, "-emit-module-path", module,
-                    "-I", source.parent, *sorted((Path("Sources") / name).glob("*.swift")),
-                ], env=env, check=True)
-                subprocess.run(compiler + [
-                    "-typecheck", "-I", source.parent, source,
-                ], env=env, check=True)
-
-
-def examples(folder):
-    readme = Path("README.md").read_text()
-    probes = {}
-    for name, minimum in [
-        ("KNTPMilliseconds", "iOS 13, tvOS 13, macOS 11"),
-        ("KNTP", "iOS 16, tvOS 16, macOS 13"),
-    ]:
-        example = readme.split(f"```swift\nimport {name}\n", 1)[1].split("```", 1)[0]
-        probe = folder / f"{name}Example.swift"
-        probe.write_text(
-            f"import {name}\n@available({minimum}, *)\n"
-            "func read() async throws {\n" + example +
-            "\n_ = (immediate, time)\n}\n"
-        )
-        probes[name] = probe
-    return probes
+            # Import the overlay from a separate compilation unit as a consumer would.
+            module = source.parent / "KNTP.swiftmodule"
+            subprocess.run(compiler + [
+                "-emit-module", "-module-name", "KNTP", "-emit-module-path", module,
+                *sorted(Path("Sources/KNTP").glob("*.swift")),
+            ], env=env, check=True)
+            subprocess.run(compiler + [
+                "-typecheck", "-I", source.parent, source,
+            ], env=env, check=True)
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path("KNTPCore.xcframework"), examples(Path(tmp)))
+        probe = Path(tmp) / "Probe.swift"
+        # Compile the published usage example at the SwiftPM deployment minimum.
+        readme = Path("README.md").read_text()
+        example = readme.split("```swift\nimport KNTP\n", 1)[1].split("```", 1)[0]
+        probe.write_text(
+            "import KNTP\n"
+            "func read() async throws {\n" + example +
+            "\n_ = (immediate, time)\n}\n"
+        )
+        check(Path("KNTPCore.xcframework"), probe)
