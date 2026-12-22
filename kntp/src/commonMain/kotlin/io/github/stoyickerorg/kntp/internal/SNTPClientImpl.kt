@@ -15,7 +15,7 @@ constructor(
   ntpServers: Array<out NTPServer>,
   backupFilePath: Path?,
   syncInterval: Duration,
-  private val referenceClock: KotlinXDateTimeSystemClock = KotlinXDateTimeSystemClock(),
+  private val referenceClock: ReferenceClock = ReferenceClock(),
   private val mutableState: MutableState = MutableState(),
   private val synchronizationResultProcessor: SynchronizationResultProcessor =
     SynchronizationResultProcessor(

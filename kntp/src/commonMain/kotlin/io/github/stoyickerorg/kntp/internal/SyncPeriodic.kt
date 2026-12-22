@@ -10,7 +10,7 @@ import kotlin.time.Duration
 internal class SyncPeriodic(
   private val ntpServers: Iterable<NTPServer>,
   private val syncInterval: Duration,
-  private val referenceClock: KotlinXDateTimeSystemClock,
+  private val referenceClock: ReferenceClock,
   private val synchronizationResultProcessor: SynchronizationResultProcessor,
   private val ntpExchangeCoordinator: NTPExchangeCoordinator = NTPExchangeCoordinator(
     referenceClock,

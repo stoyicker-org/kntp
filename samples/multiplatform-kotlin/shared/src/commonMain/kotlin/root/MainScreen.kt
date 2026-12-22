@@ -1,4 +1,6 @@
 // Modified for kntp from TIDAL NetworkTime.
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package root
 
 import androidx.compose.foundation.layout.Arrangement
@@ -32,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import io.github.stoyickerorg.kntp.NTPServer
 import io.github.stoyickerorg.kntp.SNTPClient
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun MainScreen() {

@@ -7,7 +7,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 
 internal class NTPExchangeCoordinator(
-  private val referenceClock: KotlinXDateTimeSystemClock,
+  private val referenceClock: ReferenceClock,
   private val ntpPacketSerializer: NTPPacketSerializer,
   private val ntpPacketDeserializer: NTPPacketDeserializer,
 ) {
