@@ -9,16 +9,16 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/runGradleTask
         with:
-          task: assemble jvmTest iosSimulatorArm64Test
+          task: :kntp:iosSimulatorArm64Test :kntp:macosArm64Test :kntp:tvosSimulatorArm64Test
   portable:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 .scripts/github/check-dependencies.py
       - uses: actions/setup-java@v6
         with:
@@ -26,7 +26,7 @@ jobs:
           java-version: 8
       - uses: ./.github/actions/runGradleTask
         with:
-          task: :kntp:jvmTest :kntp:jvmJar :kntp:bundleAndroidMainAar
+          task: :kntp:jvmTest :kntp:jvmJar :kntp:bundleAndroidMainAar :samples-multiplatform-kotlin-android:assembleDebug :samples-multiplatform-kotlin-jvm:compileKotlinJvm
       - run: python3 .scripts/github/check-jvm.py kntp/build/libs/kntp-jvm.jar kntp/build/outputs/aar/kntp.aar
       - run: ./gradlew :kntp:jvmTest -PtestJava=8 -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
   barrier-build:

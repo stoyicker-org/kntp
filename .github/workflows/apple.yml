@@ -10,7 +10,7 @@ jobs:
   swift:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/runGradleTask
         with:
           preTaskString: -Pversion=1.0.0
