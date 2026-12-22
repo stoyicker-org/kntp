@@ -13,14 +13,14 @@ internal data class NTPExchangeResult(
   val roundTripDelay: Duration
     get() = ntpPacket.run {
       val originEpochMillis = originateEpochTimestamp.asEpochTimestamp.epochTime.inWholeMilliseconds
-      val receiveNTPMillis = receiveEpochTimestamp.ntpTime.inWholeMilliseconds
+      val receiveBits = receiveEpochTimestamp.bits
       val receiveEpochMillis = receiveEpochTimestamp.asEpochTimestamp.epochTime.inWholeMilliseconds
-      val transmitNTPMillis = transmitEpochTimestamp.ntpTime.inWholeMilliseconds
+      val transmitBits = transmitEpochTimestamp.bits
       val transmitEpochMillis = transmitEpochTimestamp.asEpochTimestamp
         .epochTime
         .inWholeMilliseconds
       val returnTimeMillis = returnTime.inWholeMilliseconds
-      if (receiveNTPMillis == 0L || transmitNTPMillis == 0L) {
+      if (receiveBits == 0L || transmitBits == 0L) {
         return@run if (returnTimeMillis >= originEpochMillis) {
           (returnTimeMillis - originEpochMillis).milliseconds
         } else {
@@ -41,26 +41,26 @@ internal data class NTPExchangeResult(
 
   val clockOffset: Duration
     get() = ntpPacket.run {
-      val originNTPMillis = originateEpochTimestamp.ntpTime.inWholeMilliseconds
+      val originBits = originateEpochTimestamp.bits
       val originEpochMillis = originateEpochTimestamp.asEpochTimestamp.epochTime.inWholeMilliseconds
-      val receiveNTPMillis = receiveEpochTimestamp.ntpTime.inWholeMilliseconds
+      val receiveBits = receiveEpochTimestamp.bits
       val receiveEpochMillis = receiveEpochTimestamp.asEpochTimestamp.epochTime.inWholeMilliseconds
-      val transmitNTPMillis = transmitEpochTimestamp.ntpTime.inWholeMilliseconds
+      val transmitBits = transmitEpochTimestamp.bits
       val transmitEpochMillis = transmitEpochTimestamp.asEpochTimestamp
         .epochTime
         .inWholeMilliseconds
       val returnTimeMillis = returnTime.inWholeMilliseconds
-      if (originNTPMillis == 0L) {
-        if (transmitNTPMillis != 0L) {
+      if (originBits == 0L) {
+        if (transmitBits != 0L) {
           return@run (transmitEpochMillis - returnTimeMillis).milliseconds
         }
         return@run Duration.INFINITE
       }
-      if (receiveNTPMillis == 0L || transmitNTPMillis == 0L) {
-        if (receiveNTPMillis != 0L) {
+      if (receiveBits == 0L || transmitBits == 0L) {
+        if (receiveBits != 0L) {
           return@run (receiveEpochMillis - originEpochMillis).milliseconds
         }
-        if (transmitNTPMillis != 0L) {
+        if (transmitBits != 0L) {
           return@run (transmitEpochMillis - returnTimeMillis).milliseconds
         }
         return@run Duration.INFINITE

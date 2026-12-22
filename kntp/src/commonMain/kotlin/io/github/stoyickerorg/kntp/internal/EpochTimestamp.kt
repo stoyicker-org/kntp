@@ -3,7 +3,6 @@ package io.github.stoyickerorg.kntp.internal
 
 import kotlin.jvm.JvmInline
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 @JvmInline
 internal value class EpochTimestamp(val epochTime: Duration) {
@@ -22,6 +21,6 @@ internal value class EpochTimestamp(val epochTime: Duration) {
         seconds = seconds or 0x80000000L
       }
       val fraction = baseTimeMillis % 1_000 * 0x100000000L / 1_000
-      return NTPTimestamp((seconds shl 32 or fraction).milliseconds)
+      return NTPTimestamp(seconds shl 32 or fraction)
     }
 }

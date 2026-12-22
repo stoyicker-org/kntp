@@ -76,7 +76,7 @@ internal class NTPPacketDeserializer {
   private val ByteArray.asNTPTimestamp: NTPTimestamp
     get() {
       var index = 0
-      val ntpMillis = (this[index++].asUnsignedLong shl 56) or
+      val bits = (this[index++].asUnsignedLong shl 56) or
         (this[index++].asUnsignedLong shl 48) or
         (this[index++].asUnsignedLong shl 40) or
         (this[index++].asUnsignedLong shl 32) or
@@ -84,7 +84,7 @@ internal class NTPPacketDeserializer {
         (this[index++].asUnsignedLong shl 16) or
         (this[index++].asUnsignedLong shl 8) or
         this[index].asUnsignedLong
-      return NTPTimestamp(ntpMillis.milliseconds)
+      return NTPTimestamp(bits)
     }
 
   companion object {
