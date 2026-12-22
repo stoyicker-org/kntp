@@ -16,5 +16,14 @@ runs:
         distribution: temurin
         java-version: 25
         cache: gradle
-    - run: ./gradlew ${{ inputs.preTaskString }} ${{ inputs.task }}
-      shell: bash
+    - shell: bash
+      run: |
+        log=$(mktemp)
+        if ./gradlew ${{ inputs.preTaskString }} ${{ inputs.task }} 2>&1 | tee "$log"; then
+          exit 0
+        fi
+        # A transient repository failure can look like a missing plugin.
+        grep -Eq 'could not resolve plugin artifact|Could not (GET|HEAD) .+https?://' "$log" || exit 1
+        echo "::warning::Gradle dependency download failed. Retrying once."
+        sleep 15
+        ./gradlew ${{ inputs.preTaskString }} ${{ inputs.task }}
