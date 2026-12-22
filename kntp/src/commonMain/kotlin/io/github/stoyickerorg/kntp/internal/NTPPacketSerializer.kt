@@ -1,13 +1,12 @@
 // Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
-import kotlin.time.Duration
 
 internal class NTPPacketSerializer {
   operator fun invoke(ntpPacket: NTPPacket) = ntpPacket.run {
     ByteArray(48).apply {
       set(0, ((0 shl 6) or (versionNumber shl 3) or mode).toByte())
-      transmitEpochTimestamp.ntpTime
+      transmitEpochTimestamp.bits
         .ntpTimestampAsByteArray
         .forEachIndexed { i, it ->
           set(40 + i, it)
@@ -15,8 +14,8 @@ internal class NTPPacketSerializer {
     }
   }
 
-  private val Duration.ntpTimestampAsByteArray: ByteArray
-    get() = inWholeMilliseconds.run {
+  private val Long.ntpTimestampAsByteArray: ByteArray
+    get() = run {
       byteArrayOf(
         (this shr 56 and 0xff).toByte(),
         (this shr 48 and 0xff).toByte(),

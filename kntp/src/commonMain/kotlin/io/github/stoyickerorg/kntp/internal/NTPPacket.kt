@@ -13,11 +13,11 @@ internal data class NTPPacket(
   val rootDelay: Duration = Duration.INFINITE,
   val rootDispersion: Duration = Duration.INFINITE,
   val referenceIdentifier: String = "",
-  val referenceEpochTimestamp: NTPTimestamp = NTPTimestamp(Duration.ZERO),
-  val originateEpochTimestamp: NTPTimestamp = NTPTimestamp(Duration.ZERO),
-  val receiveEpochTimestamp: NTPTimestamp = NTPTimestamp(Duration.ZERO),
+  val referenceEpochTimestamp: NTPTimestamp = NTPTimestamp(0L),
+  val originateEpochTimestamp: NTPTimestamp = NTPTimestamp(0L),
+  val receiveEpochTimestamp: NTPTimestamp = NTPTimestamp(0L),
   /** Keep this mutable to minimize delay (avoids an allocation) **/
-  var transmitEpochTimestamp: NTPTimestamp = NTPTimestamp(Duration.ZERO),
+  var transmitEpochTimestamp: NTPTimestamp = NTPTimestamp(0L),
 ) {
   companion object {
     const val NTP_TIMESTAMP_BASE_WITH_EPOCH_MSB_0_MILLISECONDS = 2085978496000

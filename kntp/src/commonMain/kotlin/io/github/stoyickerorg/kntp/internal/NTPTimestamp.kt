@@ -2,20 +2,16 @@
 package io.github.stoyickerorg.kntp.internal
 
 import kotlin.jvm.JvmInline
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * NTP timestamps have more precision than epochs represented with Kotlin's Long, so use them as the
- * non-computed property.
- */
+/** Raw 32.32 fixed-point bits, including the unsigned seconds field. */
 @JvmInline
-internal value class NTPTimestamp(val ntpTime: Duration) {
+internal value class NTPTimestamp(val bits: Long) {
   val asEpochTimestamp: EpochTimestamp
     get() {
-      val ntpTimeValue = ntpTime.inWholeMilliseconds
+      val ntpTimeValue = bits
       val seconds = ntpTimeValue ushr 32 and 0xffffffff
-      val fraction = (1000.0 * (ntpTimeValue and 0xffffffff) / 0x100000000).toLong()
+      val fraction = ((bits and 0xffffffffL) * 1000 + 0x80000000L) ushr 32
       val mostSignificantBit = seconds and 0x80000000L
       return (
         if (mostSignificantBit == 0L) {
