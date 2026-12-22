@@ -19,6 +19,10 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
+      # The extractor rejects Kotlin 2.5. Keep normal builds on the preview toolchain.
+      - name: Use the supported compiler for CodeQL extraction only
+        run: |
+          sed -i 's/^kotlin = "2.5.0"$/kotlin = "2.4.21"/;s/^android-build = "9.4.1"$/android-build = "9.3.1"/' gradle/libs.versions.toml
       - uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
