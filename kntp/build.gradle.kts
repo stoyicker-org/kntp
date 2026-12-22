@@ -68,7 +68,7 @@ mavenPublishing {
   signAllPublications()
   pom {
     name.set(project.name)
-    description.set("SNTP client for JVM, Android, Linux, native Apple and Kotlin Multiplatform hosts.")
+    description.set("SNTP client for JVM, Android, Linux, Apple and Kotlin Multiplatform hosts.")
     inceptionYear.set("2023")
     url.set("https://github.com/stoyickerorg/kntp")
     developers {
