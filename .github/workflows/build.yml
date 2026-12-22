@@ -51,7 +51,7 @@ jobs:
       - uses: ./.github/actions/runGradleTask
         with:
           task: :kntp:linkDebugTestLinuxArm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-arm64-test
           path: kntp/build/bin/linuxArm64/debugTest/test.kexe
@@ -61,7 +61,7 @@ jobs:
     needs: build-linux-arm64
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: linux-arm64-test
       - run: chmod +x test.kexe && ./test.kexe
