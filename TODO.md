@@ -6,8 +6,8 @@
       coordinates, bytecode, Android manifest, Apple slices and deployment targets.
 - [x] Align SDKMAN and CI on JDK 25. Refresh the Gradle wrapper, distribution
       checksum and scripts. Run JVM tests on Java 8 and 25.
-- [x] Migrate the library to the Android KMP plugin, AGP 9.3.1 and SDK 37.
-      Use Gradle 9.7 and Kotlin 2.4.21 for the eight-slice Apple build.
+- [x] Migrate the library to the Android KMP plugin, AGP 9.4.1 and SDK 37.
+      Use Gradle 9.8.1 and Kotlin 2.5.0 for the six-slice preview.
 - [x] Upgrade coroutines, Okio and serialization. Remove unused atomicfu tooling
       and replace kotlinx-datetime with kotlin.time. Test a legacy clock backup.
 - [x] Update Maven publishing, Actions and AndroidX Activity. Configure Dependabot

@@ -19,11 +19,11 @@ def targets(framework):
     with (framework / "Info.plist").open("rb") as stream:
         libraries = plistlib.load(stream)["AvailableLibraries"]
     expected = {
-        ("macos", ""): {"arm64", "x86_64"},
+        ("macos", ""): {"arm64"},
         ("ios", ""): {"arm64"},
         ("tvos", ""): {"arm64"},
         ("ios", "simulator"): {"arm64", "x86_64"},
-        ("tvos", "simulator"): {"arm64", "x86_64"},
+        ("tvos", "simulator"): {"arm64"},
     }
     for lib in libraries:
         key = lib["SupportedPlatform"], lib.get("SupportedPlatformVariant", "")
