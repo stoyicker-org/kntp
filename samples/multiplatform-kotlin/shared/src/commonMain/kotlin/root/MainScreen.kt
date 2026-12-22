@@ -3,73 +3,103 @@ package root
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.github.stoyickerorg.kntp.NTPServer
+import io.github.stoyickerorg.kntp.SNTPClient
+import kotlinx.coroutines.delay
+import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Duration
 
 @Composable
-fun MainScreen(mainViewModel: MainViewModel) {
-  val state = mainViewModel.uiState.collectAsState().value
-  val textStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum")
-  MaterialTheme {
-    Scaffold { _ ->
+fun MainScreen() {
+  val client = remember {
+    SNTPClient(NTPServer("time.google.com", queriesPerResolvedAddress = 1))
+  }
+  var sync by remember { mutableStateOf(true) }
+  var online by remember { mutableStateOf(true) }
+  var device by remember { mutableStateOf(Clock.System.now().toEpochMilliseconds()) }
+  var network by remember { mutableStateOf<Long?>(null) }
+
+  // SNTP is the sample's only network traffic. Preserve the clock while offline.
+  DisposableEffect(client, sync && online) {
+    if (sync && online) client.enableSynchronization()
+    onDispose { client.disableSynchronization() }
+  }
+  LaunchedEffect(client) {
+    while (true) {
+      device = Clock.System.now().toEpochMilliseconds()
+      network = client.epochTimeOrNull?.inWholeMilliseconds
+      delay(100)
+    }
+  }
+
+  val mint = Color(0xFF75E6BD)
+  MaterialTheme(colorScheme = darkColorScheme(primary = mint, surface = Color(0xFF101A22))) {
+    Surface {
       Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.padding(12.dp).fillMaxSize(),
       ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Text("Sys=", style = textStyle)
-          Text(state.localEpoch.epochToString, style = textStyle)
+        val style = MaterialTheme.typography
+        val width = Modifier.widthIn(max = 360.dp).fillMaxWidth()
+        Text("kntp   /   NETWORK TIME   ·   UTC", color = mint, style = style.labelLarge)
+        Spacer(Modifier.height(16.dp))
+        Text(
+          network?.let { utc(it) } ?: "--:--:--",
+          style = style.displayMedium,
+          fontFamily = FontFamily.Monospace,
+        )
+        Text(
+          when {
+            !online -> "Offline · network access paused"
+            !sync -> "Synchronization paused"
+            network == null -> "Waiting for time.google.com"
+            else -> "Synchronizing with time.google.com"
+          },
+          color = mint,
+        )
+        Spacer(Modifier.height(32.dp))
+        Text("Device time   ${utc(device)} UTC", style = style.titleMedium)
+        Text(network?.let { "Network minus device   ${it - device} ms" } ?: "Offset unavailable")
+        Spacer(Modifier.height(32.dp))
+        Button(onClick = { sync = !sync }, modifier = width) {
+          Text(if (sync) "Stop synchronization" else "Start synchronization")
         }
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          val synchronizedEpoch = state.synchronizedEpoch
-          val deltaString = if (synchronizedEpoch == null) {
-            "N/A"
-          } else {
-            synchronizedEpoch - state.localEpoch
-          }
-          Text("Net (δ=$deltaString)=", style = textStyle)
-          Text(synchronizedEpoch?.epochToString ?: "Not yet available", style = textStyle)
+        OutlinedButton(onClick = { online = !online }, modifier = width) {
+          Text(if (online) "Block sample internet access" else "Allow sample internet access")
         }
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Text("Synchronization ${if (state.synchronizationEnabled) "enabled" else "disabled"}")
-          Switch(
-            checked = state.synchronizationEnabled,
-            onCheckedChange = { mainViewModel.toggleSynchronization() },
-          )
+        if ((!sync || !online) && network != null) {
+          Text("Using the last clock estimate", style = style.bodySmall)
         }
       }
     }
   }
 }
 
-private val Duration.epochToString
-  get() = Instant.fromEpochMilliseconds(inWholeMilliseconds)
-    .toLocalDateTime(TimeZone.UTC)
-    .toString()
+private fun utc(millis: Long) = Instant.fromEpochMilliseconds(millis).toString().substring(11, 19)
