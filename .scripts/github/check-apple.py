@@ -18,8 +18,18 @@ def toolchains():
 def targets(framework):
     with (framework / "Info.plist").open("rb") as stream:
         libraries = plistlib.load(stream)["AvailableLibraries"]
-    if not libraries:
-        raise ValueError("XCFramework contains no libraries")
+    expected = {
+        ("macos", ""): {"arm64", "x86_64"},
+        ("ios", ""): {"arm64"},
+        ("tvos", ""): {"arm64"},
+        ("ios", "simulator"): {"arm64", "x86_64"},
+        ("tvos", "simulator"): {"arm64", "x86_64"},
+    }
+    for lib in libraries:
+        key = lib["SupportedPlatform"], lib.get("SupportedPlatformVariant", "")
+        expected[key].difference_update(lib["SupportedArchitectures"])
+    if any(expected.values()):
+        raise ValueError(f"Missing Apple architectures: {expected}")
     for library in libraries:
         platform = library["SupportedPlatform"]
         variant = library.get("SupportedPlatformVariant", "")
@@ -49,7 +59,17 @@ def check(framework, source):
         subprocess.run(["swift", "package", "dump-package"], env=env, check=True,
                        stdout=subprocess.DEVNULL)
         for sdk, arch, platform, variant, folder in targets(framework):
-            version = sdk_info(sdk, "--show-sdk-version")
+            version = "11.0" if platform == "macos" else "12.0"
+            if variant and arch == "arm64":
+                version = "14.0"
+            binary = folder / "KNTP.framework" / "KNTP"
+            headers = subprocess.check_output(
+                ["xcrun", "otool", "-arch", arch, "-l", binary], text=True, env=env
+            )
+            minimums = re.findall(r"^\s*minos (\d+\.\d+)", headers, re.M)
+            if not minimums or any(tuple(map(int, v.split("."))) > tuple(map(int, version.split(".")))
+                                   for v in minimums):
+                raise ValueError(f"{binary} {arch} exceeds {version} or lacks deployment metadata")
             os_name = "macosx" if platform == "macos" else platform
             target = f"{arch}-apple-{os_name}{version}"
             if variant:
