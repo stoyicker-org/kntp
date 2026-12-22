@@ -48,7 +48,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         }
         publishLibraryVariants("release")
       }
-      jvm()
+      jvm { compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8) }
       sourceSets.androidMain.get().kotlin.srcDir("src/jvmMain/kotlin")
     }
     configure<KotlinProjectExtension> {
@@ -56,9 +56,13 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         languageSettings.optIn("kotlin.experimental.ExperimentalObjCName")
       }
     }
+    tasks.withType(org.gradle.api.tasks.compile.JavaCompile::class.java).configureEach {
+      sourceCompatibility = "1.8"
+      targetCompatibility = "1.8"
+    }
     configure<LibraryExtension> {
       compileSdk = 34
-      defaultConfig.minSdk = 26
+      defaultConfig.minSdk = 21
       val suffix = customExtension.androidNamespaceSuffix.getOrElse("")
       namespace = "io.github.stoyickerorg.kntp$suffix"
     }

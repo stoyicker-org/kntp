@@ -14,9 +14,19 @@ jobs:
       - uses: ./.github/actions/runGradleTask
         with:
           task: assemble jvmTest iosSimulatorArm64Test
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/runGradleTask
+        with:
+          task: :kntp:jvmTest :kntp:jvmJar :kntp:bundleReleaseAar
+      - run: python3 .scripts/github/check-jvm.py kntp/build/libs/kntp-jvm.jar kntp/build/outputs/aar/kntp-release.aar
   barrier-build:
     if: always()
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, portable]
     steps:
-      - run: test "${{ needs.build.result }}" = success
+      - run: |
+          test "${{ needs.build.result }}" = success
+          test "${{ needs.portable.result }}" = success
