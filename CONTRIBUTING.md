@@ -28,8 +28,8 @@ the Swift API for every packaged architecture. This checks SDK compatibility,
 not runtime behavior on every OS version. For a new platform, extend the SDK map
 in `.scripts/github/check-apple.py` alongside the Kotlin targets.
 
-To reconcile the default branch ruleset after editing `.github/rulesets/main.json`,
-run `.scripts/github/apply-ruleset.sh` as a repository administrator.
+See [the merge policy](.github/MERGING.md) for queue settings, the owner
+review exception and how to check live rules without modifying them.
 
 ## Test the Swift package
 
