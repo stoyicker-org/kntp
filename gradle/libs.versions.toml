@@ -8,7 +8,7 @@ kotlin = "2.2.21"
 kotlinx-coroutines-core = "1.11.0"
 kotlinx-datetime = "0.4.1"
 kotlinx-serialization-json-okio = "1.6.1"
-okio = "3.6.0"
+okio = "3.18.2"
 vanniktech-publish = "0.28.0"
 
 [libraries]
