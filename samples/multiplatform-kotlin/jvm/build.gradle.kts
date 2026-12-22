@@ -23,6 +23,7 @@ compose.desktop {
     nativeDistributions {
       targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Msi)
       packageName = "kntp-sample"
+      packageVersion = "1.0.0"
     }
   }
 }
