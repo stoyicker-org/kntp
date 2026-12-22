@@ -98,3 +98,15 @@ tasks.withType<Jar>().configureEach {
 tasks.withType<Zip>().matching { it.name.matches(Regex("bundle.*Aar")) }.configureEach {
   from(rootProject.files("LICENSE", "NOTICE")) { into("META-INF") }
 }
+
+// Exercise the minimum consumer JRE independently from the JDK running Gradle.
+val testJava = providers.gradleProperty("testJava")
+tasks.named<Test>("jvmTest") {
+  if (testJava.isPresent) {
+    javaLauncher.set(
+      javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(testJava.get()))
+      },
+    )
+  }
+}
