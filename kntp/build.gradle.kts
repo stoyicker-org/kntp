@@ -17,6 +17,7 @@ kotlin {
       it.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
     }
   sourceSets {
+    commonTest.dependencies { implementation(kotlin("test")) }
     commonMain.dependencies {
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.datetime)
