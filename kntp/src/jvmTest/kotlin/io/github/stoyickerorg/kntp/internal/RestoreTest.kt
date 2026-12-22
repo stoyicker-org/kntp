@@ -12,6 +12,20 @@ import kotlin.time.Duration.Companion.seconds
 
 class RestoreTest {
   @Test
+  fun readsLegacyIsoDurationBackup() {
+    val file = File.createTempFile("legacy", ".json")
+    try {
+      file.writeText(
+        """{"synchronizedEpochTime":"PT2M3S","synchronizedAtReferenceEpochTime":"PT2M"}""",
+      )
+      val restored = SynchronizationResultProcessor(file.path.toPath()).synchronizationResult
+      assertEquals(SynchronizationResult(123.seconds, 120.seconds), restored)
+    } finally {
+      file.delete()
+    }
+  }
+
+  @Test
   fun restoreReleasesAllWaitingReaders() = runBlocking {
     val file = File.createTempFile("kntp", ".json")
     try {
