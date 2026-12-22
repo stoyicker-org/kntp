@@ -25,8 +25,8 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: ./.github/actions/runGradleTask
         with:
-          task: :kntp:verifyPublications :kntp:testAndroidHostTest :kntp:jvmTest :kntp:iosSimulatorArm64Test :kntp:assembleKNTPReleaseXCFramework
-          preTaskString: -Pversion=$VERSION
+          task: :kntp:verifyPublications :kntp:testAndroidHostTest :kntp:jvmTest :kntp:iosSimulatorArm64Test :kntp:assembleKNTPCoreReleaseXCFramework
+          preTaskString: -PswiftPackage -Pversion=$VERSION
       - run: .scripts/github/package-apple.sh
       - name: Publish signed Maven artifacts
         env:
@@ -45,5 +45,5 @@ jobs:
           git commit -m "Pin KNTP $VERSION binary and checksum" -- Package.swift
           git tag -a "$VERSION" -m "$VERSION"
           git push origin "refs/tags/$VERSION"
-          gh release create "$VERSION" KNTP.xcframework.zip --verify-tag \
+          gh release create "$VERSION" KNTPCore.xcframework.zip --verify-tag \
             --title "$VERSION" --notes-file "changelog/$VERSION"

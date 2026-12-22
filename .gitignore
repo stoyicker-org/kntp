@@ -6,4 +6,4 @@ build/
 local.properties
 *.xcframework
 xcuserdata/
-KNTP.xcframework.zip
+KNTPCore.xcframework.zip
