@@ -1,31 +1,49 @@
 name: Publish
-on: workflow_dispatch
-env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USER }}
-  ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-  ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_SIGNING_KEY_ID }}
-  ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_SIGNING_PASSWORD }}
-  ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_SIGNING_IN_MEMORY_KEY }}
-concurrency:
-  group: ${{ github.ref_name }}
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+-dispatch']
+concurrency: kntp-release
+permissions:
+  contents: read
 jobs:
-  create-github-release:
-    runs-on: ubuntu-22.04
+  publish:
+    runs-on: macos-15
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4.1.6
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
-      - run: .scripts/github/release.sh
-  publish-maven-publications:
-    runs-on: macos-14-xlarge
-    steps:
-      - uses: actions/checkout@v4.1.6
-        with:
-          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Validate release source
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME%-dispatch}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          test -s "changelog/$version"
+          if git rev-parse --verify "refs/tags/$version"; then exit 1; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: ./.github/actions/runGradleTask
         with:
-          preTaskString: -Pversion=$GITHUB_REF_NAME
-          task: publishToMavenCentral --continue --no-configuration-cache
+          task: :kntp:jvmTest :kntp:iosSimulatorArm64Test :kntp:assembleKNTPReleaseXCFramework
+          preTaskString: -Pversion=$VERSION
+      - run: .scripts/github/package-apple.sh
+      - name: Publish signed Maven artifacts
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USER }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_SIGNING_IN_MEMORY_KEY }}
+        run: ./gradlew -Pversion="$VERSION" :kntp:publishToMavenCentral --no-configuration-cache
+      - name: Tag Swift manifest and attach verified binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Pin KNTP $VERSION binary and checksum" -- Package.swift
+          git tag -a "$VERSION" -m "$VERSION"
+          git push origin "refs/tags/$VERSION"
+          gh release create "$VERSION" KNTP.xcframework.zip --verify-tag \
+            --title "$VERSION" --notes-file "changelog/$VERSION"

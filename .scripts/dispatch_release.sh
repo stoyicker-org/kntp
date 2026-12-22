@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 usage() {
   echo "Usage: $0 -v <version>" >&2
@@ -28,7 +28,7 @@ while getopts ":v:" opt; do
   esac
 done
 
-if [ -z "$VERSION" ]; then
+if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   usage
 fi
 
@@ -38,8 +38,11 @@ if [ ! -f "$FILE_CHANGELOG" ]; then
   exit 1
 fi
 
-git fetch &&
-  TAG="${VERSION}-dispatch"
-  git tag "${TAG}" "HEAD" -m "Release dispatch for ${VERSION}" &&
-  git push origin tag "${TAG}" &&
-  echo "New release ${VERSION} for revision $(git rev-parse --short "HEAD") requested successfully"
+git fetch origin main --tags
+git merge-base --is-ancestor HEAD origin/main || {
+  echo "Release commit must be on main" >&2
+  exit 1
+}
+TAG="${VERSION}-dispatch"
+git tag "$TAG" HEAD -m "Release dispatch for $VERSION"
+git push origin "refs/tags/$TAG"
