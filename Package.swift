@@ -19,19 +19,11 @@ let package = Package(
       name: "TidalNetworkTime",
       targets: ["TidalNetworkTime"]
     ),
-    .library(
-      name: "TidalNetworkTimeSingletons",
-      targets: ["TidalNetworkTime", "TidalNetworkTimeSingletons"]
-    )
   ],
   targets: [
     .binaryTarget(
       name: "TidalNetworkTime",
       path: "TidalNetworkTime-xcodebuild-" + xcodeBuildVersion + ".xcframework"
-    ),
-    .binaryTarget(
-      name: "TidalNetworkTimeSingletons",
-      path: "TidalNetworkTimeSingletons-xcodebuild-" + xcodeBuildVersion + ".xcframework"
     ),
   ]
 )

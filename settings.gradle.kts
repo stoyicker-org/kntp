@@ -12,7 +12,6 @@ pluginManagement {
 }
 
 include(":networktime")
-include(":networktime-singletons")
 listOf("android", "jvm", "shared")
   .forEach {
     include(":samples-multiplatform-kotlin-$it")
