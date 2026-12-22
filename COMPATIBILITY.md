@@ -6,6 +6,7 @@ These are library targets. A sample app can require a newer runtime.
 | --- | --- | --- |
 | JVM | Java 8 bytecode | Standard JVM |
 | Android | API 21 | AAR, no bundled native libraries |
+| Linux | Kotlin/Native with glibc | x86_64 and arm64 |
 | iOS | 12 on device, 14 on Apple silicon simulator | arm64 devices, arm64 and x86_64 simulators |
 | tvOS | 12 on device, 14 on Apple silicon simulator | arm64 devices, arm64 and x86_64 simulators |
 | macOS | 11 | arm64 and x86_64 |
