@@ -49,7 +49,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         publishLibraryVariants("release")
       }
       jvm()
-      sourceSets.androidMain.get().dependsOn(sourceSets.jvmMain.get())
+      sourceSets.androidMain.get().kotlin.srcDir("src/jvmMain/kotlin")
     }
     configure<KotlinProjectExtension> {
       sourceSets.all {

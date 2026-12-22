@@ -1,3 +1,4 @@
+// Modified by kntp contributors.
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -7,9 +8,7 @@ plugins {
 }
 
 kotlin {
-  jvm {
-    withJava()
-  }
+  jvm()
   sourceSets {
     jvmMain.dependencies {
       implementation(project(":samples-multiplatform-kotlin-shared"))
@@ -23,7 +22,7 @@ compose.desktop {
     mainClass = "root.MainKt"
     nativeDistributions {
       targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Msi)
-      packageName = "${rootProject.name}-${project.rootDir.name}"
+      packageName = "kntp-sample"
     }
   }
 }
