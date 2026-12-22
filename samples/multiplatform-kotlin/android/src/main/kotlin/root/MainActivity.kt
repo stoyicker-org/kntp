@@ -1,4 +1,4 @@
-// Modified by kntp contributors.
+// Modified for kntp from TIDAL NetworkTime.
 package root
 
 import android.os.Bundle
