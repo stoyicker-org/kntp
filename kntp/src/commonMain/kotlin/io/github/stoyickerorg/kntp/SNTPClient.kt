@@ -4,8 +4,9 @@ package io.github.stoyickerorg.kntp
 import io.github.stoyickerorg.kntp.internal.SNTPClientImpl
 import kotlinx.coroutines.Job
 import okio.Path.Companion.toPath
+import kotlin.experimental.ExperimentalObjCRefinement
 import kotlin.jvm.JvmStatic
-import kotlin.native.ObjCName
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -22,9 +23,10 @@ import kotlin.time.Duration.Companion.seconds
  * packet has been received and processed. If not `null` but writing or reading fail when attempted,
  * program execution will continue as if it had been `null` until the next attempt.
  */
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
 class SNTPClient(
   vararg val ntpServers: NTPServer,
-  @ObjCName(name = "synchronizationIntervalMs")
   val synchronizationInterval: Duration = 64.seconds,
   val backupFilePath: String? = null,
 ) {
@@ -37,14 +39,12 @@ class SNTPClient(
   /**
    * The calculated epoch time if it has been calculated at least once or null otherwise.
    */
-  @ObjCName(name = "epochTimeOrNullMs")
   val epochTimeOrNull by delegate::epochTimeOrNull
 
   /**
    * The calculated epoch time. Suspends the caller until said time has been calculated at least
    * once.
    */
-  @ObjCName(name = "epochTimeMs")
   suspend fun epochTime() = delegate.epochTime()
 
   /**

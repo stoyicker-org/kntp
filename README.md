@@ -49,3 +49,7 @@ epoch as a Kotlin Duration.
 
 Use `SNTPClient.synchronizedClient(NTPServer("time.google.com"))` to start
 polling immediately. Stop it when the client is no longer needed.
+
+Swift and Objective-C use integer milliseconds for all timeouts, intervals and epoch
+values. Use `epochTimeOrNullMs` for a nullable number or await `epochTimeMs()`.
+For example, pass 64000 for a 64-second synchronization interval.
