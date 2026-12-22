@@ -2,7 +2,9 @@
 package io.github.stoyickerorg.kntp.internal
 
 import io.github.stoyickerorg.kntp.NTPServer
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Duration
 
 internal class SyncPeriodic(
@@ -18,10 +20,10 @@ internal class SyncPeriodic(
 ) {
   suspend operator fun invoke() {
     while (true) {
+      currentCoroutineContext().ensureActive()
       SyncSingular(
         ntpServers,
         ntpExchangeCoordinator,
-        referenceClock,
         synchronizationResultProcessor,
       )()
       delay(syncInterval)
