@@ -1,7 +1,9 @@
 // Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
-import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.okio.decodeFromBufferedSource
@@ -11,40 +13,37 @@ import okio.Path
 
 @OptIn(ExperimentalSerializationApi::class)
 internal class SynchronizationResultProcessor(
-  private val mutableState: MutableState,
   private val backupFilePath: Path?,
   private val fileSystem: FileSystem = FileSystemSupplier().system,
 ) {
+  private val result = MutableStateFlow<SynchronizationResult?>(null)
+
+  suspend fun awaitResult() = result.filterNotNull().first()
+
   var synchronizationResult: SynchronizationResult?
     get() {
-      val value = mutableState.synchronizationResult
-      if (value == null && backupFilePath != null) {
+      if (result.value == null && backupFilePath != null) {
         try {
-          fileSystem.read(backupFilePath) {
-            val readValue = Json.decodeFromBufferedSource<SynchronizationResult?>(this)
-            mutableState.synchronizationResult = readValue
-            return readValue
+          val backup = fileSystem.read(backupFilePath) {
+            Json.decodeFromBufferedSource<SynchronizationResult?>(this)
           }
-        } catch (_: Throwable) {
+          // A network response arriving during the read takes precedence.
+          result.compareAndSet(null, backup)
+        } catch (_: Exception) {
+          // A missing or unreadable backup is optional.
         }
       }
-      return value
+      return result.value
     }
     set(value) {
-      val oldValue = mutableState.synchronizationResult
-      mutableState.synchronizationResult = value
-      if (oldValue == null && value != null) {
-        firstSynchronizationLock.unlock()
-      }
+      result.value = value
       if (backupFilePath != null && value != null) {
         try {
           fileSystem.write(backupFilePath) {
             Json.encodeToBufferedSink(value, this)
           }
-        } catch (_: Throwable) {
+        } catch (_: Exception) {
         }
       }
     }
-
-  val firstSynchronizationLock = Mutex(locked = true)
 }
