@@ -41,12 +41,9 @@ Version numbers can be found under [Releases](https://github.com/stoyickerorg/kn
 ## Usage
 
 Create your `SNTPClient` via its constructor. Its API allows you to toggle synchronization (starts
-off) and to retrieve the time based on the latest successful synchronization.
-
-The nullable property `epochTime` retrieves the aforementioned time will return `null` if no
-synchronization has occurred successfully during the lifetime of the process and no backup file has
-been specified for the `SNTPClient` instance or said file contains no valid prior synchronization
-data.
-
-As an alternative, the `blockingEpochTime` method can be used to suspend the caller until a valid
-synchronization or backup restoration occurs to avoid a nullable return type.
+Construct `SNTPClient(NTPServer("time.google.com"))` with synchronization off.
+Call `enableSynchronization()` to start polling and `disableSynchronization()` to stop.
+Read `client.epochTimeOrNull` for the latest estimate or null. In a coroutine,
+`client.epochTime()` suspends until a backup or network result is available.
+Use a timeout if the device may stay offline. Both APIs return time since the Unix
+epoch as a Kotlin Duration.
