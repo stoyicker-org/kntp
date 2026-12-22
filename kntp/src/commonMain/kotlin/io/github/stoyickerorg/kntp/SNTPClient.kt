@@ -4,6 +4,7 @@ package io.github.stoyickerorg.kntp
 import io.github.stoyickerorg.kntp.internal.SNTPClientImpl
 import kotlinx.coroutines.Job
 import okio.Path.Companion.toPath
+import kotlin.jvm.JvmStatic
 import kotlin.native.ObjCName
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -62,4 +63,18 @@ class SNTPClient(
    * @return The [Job] for the task that will run the requested synchronization activity update.
    */
   fun disableSynchronization() = delegate.disableSynchronization()
+
+  companion object {
+    /** Starts polling immediately. The first estimate may still be pending on return. */
+    @JvmStatic
+    fun synchronizedClient(
+      vararg ntpServers: NTPServer,
+      synchronizationInterval: Duration = 64.seconds,
+      backupFilePath: String? = null,
+    ) = SNTPClient(
+      *ntpServers,
+      synchronizationInterval = synchronizationInterval,
+      backupFilePath = backupFilePath,
+    ).apply { enableSynchronization() }
+  }
 }
