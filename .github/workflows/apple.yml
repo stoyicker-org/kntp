@@ -1,0 +1,20 @@
+name: Apple compatibility
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/runGradleTask
+        with:
+          preTaskString: -Pversion=0.0.0
+          task: :kntp:assembleKNTPReleaseXCFramework
+      - run: .scripts/github/package-apple.sh
+        env:
+          VERSION: 0.0.0
