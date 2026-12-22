@@ -17,7 +17,7 @@ class ClientTest {
 
   @Test
   fun factoryForwardsConfiguration() = runBlocking {
-    val client = SNTPClient.synchronizedClient(synchronizationInterval = 10.seconds)
+    val client = SynchronizedSNTPClient(synchronizationInterval = 10.seconds)
     client.disableSynchronization().join()
     assertEquals(10.seconds, client.synchronizationInterval)
   }
