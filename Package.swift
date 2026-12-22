@@ -1,4 +1,5 @@
 // swift-tools-version:5.9
+// Modified for kntp from TIDAL NetworkTime.
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import Foundation
@@ -13,21 +14,21 @@ import PackageDescription
 #endif
 
 let package = Package(
-  name: "TidalNetworkTime",
+  name: "KNTP",
   products: [
     .library(
-      name: "TidalNetworkTime",
-      targets: ["TidalNetworkTime"]
+      name: "KNTP",
+      targets: ["KNTP"]
     ),
   ],
   targets: [
     .binaryTarget(
-      name: "TidalNetworkTime",
-      path: "TidalNetworkTime-xcodebuild-" + xcodeBuildVersion + ".xcframework"
+      name: "KNTP",
+      path: "KNTP-xcodebuild-" + xcodeBuildVersion + ".xcframework"
     ),
   ]
 )
 
 extension Target.Dependency {
-  static let tidalNetworkTime = byName(name: "TidalNetworkTime")
+  static let kntp = byName(name: "KNTP")
 }

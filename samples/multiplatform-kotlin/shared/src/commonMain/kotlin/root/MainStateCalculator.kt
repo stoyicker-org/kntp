@@ -1,6 +1,7 @@
+// Modified for kntp from TIDAL NetworkTime.
 package root
 
-import com.tidal.networktime.SNTPClient
+import io.github.stoyicker_org.kntp.SNTPClient
 import kotlinx.datetime.Clock
 import kotlin.time.Duration.Companion.milliseconds
 

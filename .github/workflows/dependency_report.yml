@@ -6,11 +6,11 @@ on:
 permissions:
   contents: write
 jobs:
-  networktime:
+  kntp:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4.1.6
       - uses: ./.github/actions/submitDependencyReport
         with:
-          module: networktime
+          module: kntp
           github-token: ${{ github.token }}

@@ -1,6 +1,7 @@
+// Modified for kntp from TIDAL NetworkTime.
 import java.nio.file.Paths
 
-rootProject.name = "networktime"
+rootProject.name = "kntp"
 
 pluginManagement {
   includeBuild("buildlogic")
@@ -11,7 +12,7 @@ pluginManagement {
   }
 }
 
-include(":networktime")
+include(":kntp")
 listOf("android", "jvm", "shared")
   .forEach {
     include(":samples-multiplatform-kotlin-$it")

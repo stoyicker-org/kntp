@@ -1,4 +1,4 @@
-# networktime
+# kntp
 
 A Kotlin multiplatform implementation of an SNTP client.
 
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-  implementation("com.tidal.networktime:networktime:$VERSION")
+  implementation("io.github.stoyicker-org.kntp:kntp:$VERSION")
 }
 ```
 
@@ -25,18 +25,17 @@ dependencies {
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/tidal-music/networktime.git",
+        url: "https://github.com/stoyicker-org/kntp.git",
         .upToNextMajor(from: "$VERSION")
       )
 ]
 ```
 
-If you plan to use this tool from Objective-C, all public API symbols are prefixed with TNT (for
-TidalNetworkTime) to avoid naming conflicts.
+The Swift module and Objective-C prefix are `KNTP`.
 
 </details>
 
-Version numbers can be found under [Releases](https://github.com/tidal-music/networktime/releases).
+Version numbers can be found under [Releases](https://github.com/stoyicker-org/kntp/releases).
 
 ## Usage
 
