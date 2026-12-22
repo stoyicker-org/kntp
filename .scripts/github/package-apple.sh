@@ -2,9 +2,11 @@
 set -euo pipefail
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 cp -R kntp/build/XCFrameworks/release/KNTP.xcframework .
+cp LICENSE NOTICE KNTP.xcframework/
 python3 .scripts/github/check-apple.py
 ditto -c -k --keepParent KNTP.xcframework KNTP.xcframework.zip
-export CHECKSUM=$(swift package compute-checksum KNTP.xcframework.zip)
+CHECKSUM=$(swift package compute-checksum KNTP.xcframework.zip)
+export CHECKSUM
 python3 - <<'PY'
 from pathlib import Path
 import os
