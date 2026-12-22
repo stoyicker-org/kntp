@@ -6,9 +6,9 @@ on:
     branches: [main]
 jobs:
   ktlint:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.1.6
+      - uses: actions/checkout@v7
       - run: .scripts/check_ktlint.sh
   codeql:
     runs-on: ubuntu-latest
@@ -17,14 +17,13 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4.1.6
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
       - uses: ./.github/actions/runGradleTask
         with:
-          task: jvmJar :samples-multiplatform-kotlin-android:assembleDebug
+          task: :kntp:jvmJar :kntp:bundleAndroidMainAar :samples-multiplatform-kotlin-android:assembleDebug
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:kotlin"
-
