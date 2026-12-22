@@ -24,11 +24,10 @@ import platform.Network.nw_endpoint_create_host
 import platform.Network.nw_error_t
 import platform.darwin.dispatch_data_apply
 import platform.darwin.dispatch_data_create
+import platform.darwin.dispatch_data_get_size
 import platform.darwin.dispatch_data_t
 import platform.darwin.dispatch_get_current_queue
 import platform.posix.memcpy
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 @OptIn(ExperimentalForeignApi::class)
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
@@ -48,7 +47,7 @@ internal actual class NTPUDPSocketOperations {
       }
     }
     nw_connection_start(connection)
-    assertEquals(nw_connection_state_ready, connectionStateDeferred.await())
+    check(connectionStateDeferred.await() == nw_connection_state_ready)
   }
 
   actual suspend fun exchange(buffer: ByteArray) {
@@ -60,23 +59,29 @@ internal actual class NTPUDPSocketOperations {
         ({ unpin() }),
       )
     }
+    val connectionReceptionDeferred = CompletableDeferred<dispatch_data_t>()
     nw_connection_send_default_context(
       connection,
       data,
       true,
     ) {
-      assertNull(it)
+      if (it != null) {
+        connectionReceptionDeferred.completeExceptionally(IllegalStateException("Send failed"))
+      }
     }
-    val connectionReceptionDeferred = CompletableDeferred<dispatch_data_t>()
     nw_connection_receive(
       connection,
       1.convert(),
       buffer.size.convert(),
     ) { content: dispatch_data_t, _, _, error: nw_error_t ->
-      assertNull(error)
+      if (error != null || content == null) {
+        connectionReceptionDeferred.completeExceptionally(IllegalStateException("Receive failed"))
+        return@nw_connection_receive
+      }
       connectionReceptionDeferred.complete(content)
     }
     val receivedData = connectionReceptionDeferred.await()
+    check(dispatch_data_get_size(receivedData).toLong() == buffer.size.toLong())
     buffer.usePinned {
       dispatch_data_apply(receivedData) { _, offset, src, size ->
         memcpy(it.addressOf(offset.toInt()), src, size)
@@ -86,7 +91,7 @@ internal actual class NTPUDPSocketOperations {
   }
 
   actual fun tearDown() {
-    nw_connection_force_cancel(connection)
+    connection?.let { nw_connection_force_cancel(it) }
     connection = null
   }
 }

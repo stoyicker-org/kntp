@@ -7,6 +7,7 @@ import io.github.stoyickerorg.kntp.ProtocolFamily
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal class SyncSingular(
@@ -74,7 +75,8 @@ internal class SyncSingular(
           .takeIf { it.isNotEmpty() }
           ?.minBy { it.roundTripDelay }
       }
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
+      currentCoroutineContext().ensureActive()
       emptySet()
     }
   }
