@@ -39,7 +39,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         .get()
         .pluginId,
     )
-    group = "io.github.stoyicker-org.kntp"
+    group = "io.github.stoyickerorg.kntp"
     configure<KotlinMultiplatformExtension> {
       applyDefaultHierarchyTemplate()
       androidTarget {
