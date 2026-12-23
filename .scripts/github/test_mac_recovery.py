@@ -45,6 +45,16 @@ class RecoveryTest(unittest.TestCase):
         self.run["head_sha"] = "old"
         self.assertFalse(self.requests())
 
+    def test_only_current_main_queue_candidate(self):
+        branch = "gh-readonly-queue/main/pr-4-abc"
+        self.run.update(event="merge_group", head_branch=branch, pull_requests=[])
+        self.data["git/ref/heads/" + branch] = {"object": {"sha": "abc"}}
+        self.assertEqual(self.requests(), [("actions/jobs/5/rerun", "POST")])
+        self.run.update(head_sha="stale")
+        self.assertFalse(self.requests())
+        self.run.update(head_branch="gh-readonly-queue/other/pr-4-abc")
+        self.assertFalse(self.requests())
+
     def test_no_retry(self):
         for obj, field, value in [
             (self.run, "run_attempt", 2), (self.run, "path", "unknown"),
