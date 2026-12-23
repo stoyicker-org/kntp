@@ -26,9 +26,9 @@ class RecoveryTest(unittest.TestCase):
             "git/ref/heads/main": {"object": {"sha": "abc"}},
         }
 
-    def requests(self):
+    def requests(self, attempt=1):
         api = Mock(side_effect=lambda path, method="GET": self.data[path] if method == "GET" else None)
-        recover(10, api)
+        recover(10, attempt, api)
         return [c.args for c in api.call_args_list if len(c.args) > 1]
 
     def test_build_with_repeated_capacity_notices(self):
@@ -61,10 +61,28 @@ class RecoveryTest(unittest.TestCase):
                 self.assertFalse(self.requests())
                 obj[field] = old
 
+    def test_manual_rerun_after_previous_attempts(self):
+        for attempt in (2, 5):
+            self.run.update(run_attempt=attempt, triggering_actor={"type": "User"})
+            self.mac.update(run_attempt=attempt)
+            self.gate.update(run_attempt=attempt)
+            self.data[f"actions/runs/10/attempts/{attempt}/jobs?per_page=100"] = dict(
+                total_count=2, jobs=[self.mac, self.gate])
+            self.assertEqual(self.requests(attempt), [("actions/jobs/5/rerun", "POST")])
+            self.assertFalse(self.requests(attempt - 1))
+            self.mac.update(run_attempt=attempt - 1)
+            self.assertFalse(self.requests(attempt))
+
+    def test_automatic_or_unknown_rerun(self):
+        self.run.update(run_attempt=2, actor={"type": "User"})
+        for actor in ({"type": "Bot"}, None, {}):
+            self.run.update(triggering_actor=actor)
+            self.assertFalse(self.requests(2))
+
     def test_duplicate_delivery(self):
         reads = iter([self.run, dict(self.run, run_attempt=2)])
         api = Mock(side_effect=lambda path: next(reads) if path == "actions/runs/10" else self.data[path])
-        self.assertIn("already retried", recover(10, api))
+        self.assertIn("already retried", recover(10, 1, api))
 
 
 if __name__ == "__main__":
