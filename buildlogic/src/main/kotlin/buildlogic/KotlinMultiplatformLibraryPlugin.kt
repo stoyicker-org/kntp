@@ -59,7 +59,8 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
     configure<LibraryExtension> {
       compileSdk = 34
       defaultConfig.minSdk = 26
-      namespace = "io.github.stoyicker_org.kntp${customExtension.androidNamespaceSuffix.getOrElse("")}"
+      val suffix = customExtension.androidNamespaceSuffix.getOrElse("")
+      namespace = "io.github.stoyickerorg.kntp$suffix"
     }
     configure<MavenPublishBaseExtension> {
       pom {

@@ -1,8 +1,8 @@
 // Modified for kntp from TIDAL NetworkTime.
 package root
 
-import io.github.stoyicker_org.kntp.NTPServer
-import io.github.stoyicker_org.kntp.SNTPClient
+import io.github.stoyickerorg.kntp.NTPServer
+import io.github.stoyickerorg.kntp.SNTPClient
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
