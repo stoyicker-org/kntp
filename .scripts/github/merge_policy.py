@@ -40,15 +40,17 @@ def main():
     live = api(repo)
     main, reviews = [json.loads(Path(f".github/rulesets/{name}.json").read_text())
                      for name in ("main", "reviews")]
-    if main["bypass_actors"] or [rule["type"] for rule in reviews["rules"]] != ["pull_request"]:
-        raise SystemExit("Only the review rule may allow bypass")
+    owner = [{"actor_type": "User", "actor_id": 1732935, "bypass_mode": "pull_request"}]
+    if main["bypass_actors"] or reviews["bypass_actors"] != owner:
+        raise SystemExit("Only stoyicker may bypass reviews and the queue through a PR")
+    if [rule["type"] for rule in reviews["rules"]] != ["pull_request"]:
+        raise SystemExit("Keep non-bypassable protections in main.json")
     if config["queue_enabled"]:
         if live["owner"]["type"] != "Organization":
             raise SystemExit("GitHub requires organization ownership for merge queues")
-        for rule in main["rules"]:
-            if rule["type"] == "required_status_checks":
-                rule["parameters"]["strict_required_status_checks_policy"] = False
-        main["rules"].append({"type": "merge_queue", "parameters": config["queue"]})
+        # A queue cannot use the submitter's approval exception. Allow the same
+        # owner to merge directly, with strict status checks still enforced.
+        reviews["rules"].append({"type": "merge_queue", "parameters": config["queue"]})
 
     endpoint = repo + "/rulesets"
     existing = api(endpoint + "?includes_parents=false&per_page=100")
@@ -59,7 +61,7 @@ def main():
             live = api(repo, "PATCH", settings)
         if any(live[key] != value for key, value in settings.items()):
             drift.append("repository merge settings")
-    for policy in (main, reviews):
+    for policy in (reviews, main):
         ids = [row["id"] for row in existing if row["name"] == policy["name"]]
         if len(ids) > 1:
             raise SystemExit("Ambiguous ruleset name: " + policy["name"])
