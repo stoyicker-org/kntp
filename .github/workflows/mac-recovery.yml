@@ -12,7 +12,7 @@ concurrency:
 jobs:
   recover:
     if: >-
-      github.repository == 'stoyicker-org/kntp' &&
+      github.repository == 'stoyickerorg/kntp' &&
       github.run_attempt == 1 &&
       (github.event.workflow_run.run_attempt == 1 ||
        github.event.workflow_run.triggering_actor.type == 'User') &&

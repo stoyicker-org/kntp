@@ -3,7 +3,7 @@ import json
 import os
 import subprocess
 
-REPO = "stoyicker-org/kntp"
+REPO = "stoyickerorg/kntp"
 BUILD = ".github/workflows/build.yml"
 APPLE = ".github/workflows/apple.yml"
 JOBS = {

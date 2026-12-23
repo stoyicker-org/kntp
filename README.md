@@ -25,7 +25,7 @@ dependencies {
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/stoyicker-org/kntp.git",
+        url: "https://github.com/stoyickerorg/kntp.git",
         .upToNextMajor(from: "$VERSION")
       )
 ]
@@ -35,7 +35,7 @@ The Swift module and Objective-C prefix are `KNTP`.
 
 </details>
 
-Version numbers can be found under [Releases](https://github.com/stoyicker-org/kntp/releases).
+Version numbers can be found under [Releases](https://github.com/stoyickerorg/kntp/releases).
 
 ## Usage
 

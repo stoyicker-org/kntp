@@ -17,6 +17,6 @@ that differ. It leaves unrelated rulesets and classic protections alone.
   update the branch, wait for required checks and use the direct rebase
   bypass. Everyone else must obtain approval and use the queue.
 
-Keep signing local commits. In the isolated [queue test](https://github.com/stoyicker-org/kntp/pull/37)
+Keep signing local commits. In the isolated [queue test](https://github.com/stoyickerorg/kntp/pull/37)
 GitHub rewrote an up-to-date signed commit as an unsigned commit. Requiring
 signed commits on the destination would conflict with rebase merging.

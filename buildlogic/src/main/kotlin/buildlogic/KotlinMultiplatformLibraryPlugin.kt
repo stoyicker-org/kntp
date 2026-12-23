@@ -69,7 +69,7 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
           this@pom.description.set(customExtension.pomDescription.get())
         }
         inceptionYear.set("2023")
-        url.set("https://github.com/stoyicker-org/kntp")
+        url.set("https://github.com/stoyickerorg/kntp")
         developers {
           developer {
             id.set("stoyicker")
@@ -84,9 +84,9 @@ internal class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
           }
         }
         scm {
-          connection.set("scm:git:git://github.com/stoyicker-org/kntp.git")
-          developerConnection.set("scm:git:ssh://github.com:stoyicker-org/kntp.git")
-          url.set("https://github.com/stoyicker-org/kntp/tree/main")
+          connection.set("scm:git:git://github.com/stoyickerorg/kntp.git")
+          developerConnection.set("scm:git:ssh://github.com:stoyickerorg/kntp.git")
+          url.set("https://github.com/stoyickerorg/kntp/tree/main")
         }
       }
       configure(KotlinMultiplatform(JavadocJar.Empty(), true))
