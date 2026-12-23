@@ -14,8 +14,7 @@ class PolicyTest(unittest.TestCase):
         self.live = dict(self.config["settings"], owner={"type": "Organization"})
         self.rules = [json.loads(Path(f".github/rulesets/{name}.json").read_text())
                       for name in ("main", "reviews")]
-        self.rules[0]["rules"][-1]["parameters"]["strict_required_status_checks_policy"] = False
-        self.rules[0]["rules"].append({"type": "merge_queue", "parameters": self.config["queue"]})
+        self.rules[1]["rules"].append({"type": "merge_queue", "parameters": self.config["queue"]})
         self.writes = []
 
     def api(self, path, method="GET", body=None):
@@ -44,7 +43,7 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(self.writes, [(self.repo, "PATCH", self.config["settings"])])
 
     def test_queue_requires_organization_before_any_write(self):
-        self.rules[0]["rules"].pop()
+        self.rules[1]["rules"].pop()
         self.live["owner"]["type"] = "User"
         with self.assertRaisesRegex(SystemExit, "organization"):
             self.run_policy()
@@ -53,6 +52,20 @@ class PolicyTest(unittest.TestCase):
         self.run_policy()
         self.assertEqual(len(self.writes), 1)
         policy = self.writes[0][2]
-        self.assertFalse(policy["bypass_actors"])
+        self.assertEqual(policy["bypass_actors"], [
+            {"actor_type": "User", "actor_id": 1732935, "bypass_mode": "pull_request"}])
+        self.assertEqual({rule["type"] for rule in policy["rules"]}, {"pull_request", "merge_queue"})
         queue = next(rule for rule in policy["rules"] if rule["type"] == "merge_queue")
         self.assertEqual(queue["parameters"]["merge_method"], "REBASE")
+
+    def test_move_queue_without_exempting_ci(self):
+        self.rules[0]["rules"][-1]["parameters"]["strict_required_status_checks_policy"] = False
+        self.rules[0]["rules"].append(self.rules[1]["rules"].pop())
+        self.run_policy()
+        reviews, main = [body for _, _, body in self.writes]
+        self.assertIn("merge_queue", {r["type"] for r in reviews["rules"]})
+        self.assertEqual(main["bypass_actors"], [])
+        checks = next(r["parameters"] for r in main["rules"] if r["type"] == "required_status_checks")
+        self.assertTrue(checks["strict_required_status_checks_policy"])
+        self.assertEqual({c["context"] for c in checks["required_status_checks"]},
+                         {"barrier-build", "ktlint", "codeql", "CodeQL"})
