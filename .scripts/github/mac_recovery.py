@@ -3,7 +3,7 @@ import json
 import os
 import subprocess
 
-REPO = "stoyicker/kntp"
+REPO = "stoyicker-org/kntp"
 BUILD = ".github/workflows/build.yml"
 APPLE = ".github/workflows/apple.yml"
 JOBS = {
@@ -29,6 +29,11 @@ def current(run, attempt, api):
         return False
     if run["event"] == "push" and run["head_branch"] == "main":
         return api("git/ref/heads/main")["object"]["sha"] == run["head_sha"]
+    if run["event"] == "merge_group":
+        branch = run["head_branch"]
+        if not branch.startswith("gh-readonly-queue/main/"):
+            return False
+        return api(f"git/ref/heads/{branch}")["object"]["sha"] == run["head_sha"]
     if run["event"] != "pull_request" or len(run["pull_requests"]) != 1:
         return False
     ref = run["pull_requests"][0]
