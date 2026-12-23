@@ -23,3 +23,14 @@ Keep signing local commits. [GitHub rebase merges](https://docs.github.com/en/au
 rewrite commits even when the branch is current. Before adding
 `required_signatures` to the main ruleset, test the exact queue configuration
 on a disposable branch and verify every resulting commit on the destination.
+- `reviews.json` requires one approval. Only @stoyicker (user ID 1732935)
+  can bypass this through a PR. GitHub applies the exception to the person
+  merging, regardless of authorship. Review contributions from others.
+- `merge-policy.json` enables a rebase queue for one PR at a time to limit
+  concurrent Apple builds. Build and Static analysis run on `merge_group`.
+  The queue checks the candidate against the latest main, so individual PR
+  branches need not be updated before entering it.
+
+Keep signing local commits. In the isolated [queue test](https://github.com/stoyicker-org/kntp/pull/37)
+GitHub rewrote an up-to-date signed commit as an unsigned commit. Requiring
+signed commits on the destination would conflict with rebase merging.

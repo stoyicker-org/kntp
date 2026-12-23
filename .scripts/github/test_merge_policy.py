@@ -11,9 +11,11 @@ class PolicyTest(unittest.TestCase):
     def setUp(self):
         self.config = json.loads(Path(".github/merge-policy.json").read_text())
         self.repo = "repos/" + self.config["repository"]
-        self.live = dict(self.config["settings"], owner={"type": "User"})
+        self.live = dict(self.config["settings"], owner={"type": "Organization"})
         self.rules = [json.loads(Path(f".github/rulesets/{name}.json").read_text())
                       for name in ("main", "reviews")]
+        self.rules[0]["rules"][-1]["parameters"]["strict_required_status_checks_policy"] = False
+        self.rules[0]["rules"].append({"type": "merge_queue", "parameters": self.config["queue"]})
         self.writes = []
 
     def api(self, path, method="GET", body=None):
@@ -42,15 +44,13 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(self.writes, [(self.repo, "PATCH", self.config["settings"])])
 
     def test_queue_requires_organization_before_any_write(self):
-        self.config["queue_enabled"] = True
-        read = Path.read_text
-        with patch.object(Path, "read_text", lambda p: json.dumps(self.config)
-                          if p.name == "merge-policy.json" else read(p)):
-            with self.assertRaisesRegex(SystemExit, "organization"):
-                self.run_policy()
-            self.assertFalse(self.writes)
-            self.live["owner"]["type"] = "Organization"
+        self.rules[0]["rules"].pop()
+        self.live["owner"]["type"] = "User"
+        with self.assertRaisesRegex(SystemExit, "organization"):
             self.run_policy()
+        self.assertFalse(self.writes)
+        self.live["owner"]["type"] = "Organization"
+        self.run_policy()
         self.assertEqual(len(self.writes), 1)
         policy = self.writes[0][2]
         self.assertFalse(policy["bypass_actors"])
