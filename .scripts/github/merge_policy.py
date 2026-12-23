@@ -22,6 +22,7 @@ def normalized(policy):
     for rule in result["rules"]:
         if rule["type"] == "pull_request":
             rule["parameters"].setdefault("required_reviewers", [])
+            rule["parameters"].setdefault("dismissal_restriction", {"allowed_actors": [], "enabled": False})
             rule["parameters"].setdefault("require_extra_approval_for_unattributed_changes", True)
         if rule["type"] == "required_status_checks":
             params = rule["parameters"]
@@ -44,6 +45,9 @@ def main():
     if config["queue_enabled"]:
         if live["owner"]["type"] != "Organization":
             raise SystemExit("GitHub requires organization ownership for merge queues")
+        for rule in main["rules"]:
+            if rule["type"] == "required_status_checks":
+                rule["parameters"]["strict_required_status_checks_policy"] = False
         main["rules"].append({"type": "merge_queue", "parameters": config["queue"]})
 
     endpoint = repo + "/rulesets"
