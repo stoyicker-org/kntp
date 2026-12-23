@@ -29,8 +29,8 @@ def metadata(group, artifact, version):
 catalog = tomllib.loads(Path("gradle/libs.versions.toml").read_text())
 required = {
     "linux_x64", "linux_arm64",
-    "ios_arm64", "ios_x64", "ios_simulator_arm64", "macos_arm64", "macos_x64",
-    "tvos_arm64", "tvos_x64", "tvos_simulator_arm64",
+    "ios_arm64", "ios_x64", "ios_simulator_arm64", "macos_arm64",
+    "tvos_arm64", "tvos_simulator_arm64",
 }
 
 for name in ("kotlinx-coroutines-core", "kotlinx-serialization-json-okio", "okio"):

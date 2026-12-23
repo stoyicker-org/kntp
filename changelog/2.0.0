@@ -1,0 +1,6 @@
+Breaking platform change in the Kotlin 2.5 preview
+
+The macOS x86_64 and tvOS simulator x86_64 Maven artifacts and XCFramework
+slices are removed. Users of those targets should remain on the Kotlin 2.4.21
+compatibility line until moving to Apple silicon. The iOS x86_64 simulator
+remains supported. No changes to the SNTP client API are required.
