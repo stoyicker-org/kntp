@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 package io.github.stoyickerorg.kntp
 
 import io.github.stoyickerorg.kntp.internal.SNTPClientImpl

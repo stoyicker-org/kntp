@@ -1,3 +1,4 @@
+# Modified by kntp contributors.
 name: Submit dependencies
 on:
   push:

@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 package buildlogic
 
 import org.gradle.api.Project

@@ -1,3 +1,4 @@
+<!-- Modified by kntp contributors. -->
 <component name="ArtifactManager">
   <artifact type="jar" name="kntp-jvm">
     <output-path>$PROJECT_DIR$/kntp/build/libs</output-path>

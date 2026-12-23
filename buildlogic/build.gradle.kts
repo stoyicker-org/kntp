@@ -1,4 +1,3 @@
-// Modified for kntp from TIDAL NetworkTime.
 plugins {
   `kotlin-dsl`
 }

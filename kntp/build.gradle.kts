@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 

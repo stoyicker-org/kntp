@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
 import kotlin.jvm.JvmInline

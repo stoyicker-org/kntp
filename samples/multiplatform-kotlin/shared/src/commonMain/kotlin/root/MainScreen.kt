@@ -1,4 +1,3 @@
-// Modified for kntp from TIDAL NetworkTime.
 package root
 
 import androidx.compose.foundation.layout.Arrangement

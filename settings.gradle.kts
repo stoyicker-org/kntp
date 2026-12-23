@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 import java.nio.file.Paths
 
 rootProject.name = "kntp"

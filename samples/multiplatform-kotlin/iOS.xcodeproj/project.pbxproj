@@ -1,4 +1,5 @@
 // !$*UTF8*$!
+// Modified by kntp contributors.
 {
 	archiveVersion = 1;
 	classes = {

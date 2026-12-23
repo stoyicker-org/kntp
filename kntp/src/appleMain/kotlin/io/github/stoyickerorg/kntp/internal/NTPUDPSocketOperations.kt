@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
 import io.github.stoyickerorg.kntp.internal.network_framework_workaround.nw_connection_send_default_context
