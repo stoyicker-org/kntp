@@ -28,5 +28,5 @@ kotlin {
 android {
   compileSdk = 34
   defaultConfig.minSdk = 26
-  namespace = "io.github.stoyicker_org.kntp.sample.android"
+  namespace = "io.github.stoyickerorg.kntp.sample.android"
 }
