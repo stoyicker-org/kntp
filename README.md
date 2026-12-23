@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-  implementation("io.github.stoyicker-org.kntp:kntp:$VERSION")
+  implementation("io.github.stoyickerorg.kntp:kntp:$VERSION")
 }
 ```
 

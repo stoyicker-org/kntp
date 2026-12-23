@@ -314,7 +314,7 @@
 					"-framework",
 					samples_multiplatform_kotlin_shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.stoyicker-org.kntp.sample.iOS;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.stoyickerorg.kntp.sample.iOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -350,7 +350,7 @@
 					"-framework",
 					samples_multiplatform_kotlin_shared,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.stoyicker-org.kntp.sample.iOS;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.stoyickerorg.kntp.sample.iOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
