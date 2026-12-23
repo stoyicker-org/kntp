@@ -1,3 +1,4 @@
+<!-- Modified by kntp contributors. -->
 Report vulnerabilities as vulnerability-type issues.
 
 Find vulnerabilities as [issues with the `vulnerability` label](

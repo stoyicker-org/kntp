@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by kntp contributors.
 set -e
 
 XCODEBUILD_VERSIONS=("15.1" "15.4")

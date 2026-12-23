@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 @file:Suppress("DuplicatedCode") // We need the duplicated variable list for performance reasons
 
 package io.github.stoyickerorg.kntp.internal

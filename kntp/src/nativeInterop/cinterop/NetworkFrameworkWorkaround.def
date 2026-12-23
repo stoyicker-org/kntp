@@ -1,3 +1,4 @@
+# Modified by kntp contributors.
 package = io.github.stoyickerorg.kntp.internal.network_framework_workaround
 language = Objective-C
 

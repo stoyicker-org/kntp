@@ -1,4 +1,3 @@
-// Modified for kntp from TIDAL NetworkTime.
 package root
 
 import android.app.Application

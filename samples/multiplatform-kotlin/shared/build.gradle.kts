@@ -1,4 +1,4 @@
-// Modified for kntp from TIDAL NetworkTime.
+// Modified by kntp contributors.
 plugins {
   alias(libs.plugins.compose)
   alias(libs.plugins.kotlin.compose)

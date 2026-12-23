@@ -1,4 +1,3 @@
-// Modified for kntp from TIDAL NetworkTime.
 import androidx.compose.ui.window.ComposeUIViewController
 import root.MainScreen
 import root.MainViewModel
