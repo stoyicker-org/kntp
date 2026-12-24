@@ -37,6 +37,10 @@ open class KotlinMultiplatformLibraryPluginExtension @Inject constructor(
             binaryOption("bundleVersion", version as String)
             isStatic = true
             freeCompilerArgs += listOf("-module-name", "KNTP")
+            freeCompilerArgs += listOf(
+              "-Xoverride-konan-properties=minVersion.ios=12.0;" +
+                "minVersion.tvos=12.0;minVersion.macos=11.0",
+            )
             xCFramework.add(this)
           }
       }

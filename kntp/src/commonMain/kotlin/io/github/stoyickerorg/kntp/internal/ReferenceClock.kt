@@ -1,6 +1,4 @@
 // Modified for kntp from TIDAL NetworkTime.
-@file:OptIn(kotlin.time.ExperimentalTime::class)
-
 package io.github.stoyickerorg.kntp.internal
 
 import kotlin.time.Clock
