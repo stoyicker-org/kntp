@@ -71,7 +71,8 @@ def check(framework, source):
                                    for v in minimums):
                 raise ValueError(f"{binary} {arch} exceeds {version} or lacks deployment metadata")
             os_name = "macosx" if platform == "macos" else platform
-            target = f"{arch}-apple-{os_name}{version}"
+            swift_version = "13.0" if platform == "macos" else "16.0"
+            target = f"{arch}-apple-{os_name}{swift_version}"
             if variant:
                 target += "-" + variant
             print(app.name, target, flush=True)
@@ -93,12 +94,11 @@ def check(framework, source):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         probe = Path(tmp) / "Probe.swift"
-        # Compile the published usage example, including the nullable numeric bridge.
+        # Compile the published usage example at the SwiftPM deployment minimum.
         readme = Path("README.md").read_text()
         example = readme.split("```swift\nimport KNTP\n", 1)[1].split("```", 1)[0]
         probe.write_text(
             "import KNTP\n"
-            "@available(iOS 13, tvOS 13, macOS 11, *)\n"
             "func read() async throws {\n" + example +
             "\n_ = (immediate, time)\n}\n"
         )

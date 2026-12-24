@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
   name: "KNTP",
-  platforms: [.iOS(.v12), .tvOS(.v12), .macOS(.v11)],
+  platforms: [.iOS(.v16), .tvOS(.v16), .macOS(.v13)],
   products: [.library(name: "KNTP", targets: ["KNTP"])],
   targets: [
     .binaryTarget(name: "KNTPCore", path: "KNTPCore.xcframework"),

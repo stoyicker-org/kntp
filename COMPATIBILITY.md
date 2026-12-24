@@ -21,3 +21,10 @@ last compatible release for consumers.
 Check each native dependency's published variants before changing versions.
 Build on Apple silicon for Apple platforms. A single XCFramework contains all
 Apple slices and each Swift compiler imports the same archive.
+
+## SwiftPM
+
+The single `KNTP` product uses Swift `Duration` and requires iOS 16, tvOS 16
+or macOS 13. The Apple minimums in the table apply to Kotlin/Native and
+the underlying framework. CI checks the binary deployment metadata against
+those minimums and compiles the Swift API at the SwiftPM minimums.
