@@ -73,3 +73,10 @@ defer { _ = client.disableSynchronization() }
 let immediate = client.epochTimeOrNullMs?.int64Value
 let time = try await client.epochTimeMs()
 ```
+
+## Linux
+
+The Kotlin Multiplatform dependency selects Linux x64 and arm64 automatically.
+These targets use glibc, POSIX address resolution and connected UDP sockets.
+Blocking system DNS resolution can outlast the configured timeout. Socket reads
+check cancellation between nonblocking receives. See [the target policy](COMPATIBILITY.md).

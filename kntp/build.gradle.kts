@@ -20,6 +20,8 @@ kotlin {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
   }
   jvm { compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8) }
+  linuxX64()
+  linuxArm64()
 
   val framework = XCFramework("KNTP")
   listOf(
@@ -66,7 +68,7 @@ mavenPublishing {
   signAllPublications()
   pom {
     name.set(project.name)
-    description.set("SNTP client for JVM, Android, native Apple and Kotlin Multiplatform hosts.")
+    description.set("SNTP client for JVM, Android, Linux, Apple and Kotlin Multiplatform hosts.")
     inceptionYear.set("2023")
     url.set("https://github.com/stoyickerorg/kntp")
     developers {
