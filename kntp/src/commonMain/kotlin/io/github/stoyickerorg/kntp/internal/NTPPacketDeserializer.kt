@@ -8,6 +8,7 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class NTPPacketDeserializer {
   operator fun invoke(bytes: ByteArray): NTPPacket? {
+    if (bytes.size < 48) return null
     var index = 0
     val leapIndicator = (bytes[index].toInt() shr 6) and 0b11
     if (leapIndicator == LEAP_INDICATOR_CLOCK_UNSYNCHRONIZED) {
@@ -20,14 +21,14 @@ internal class NTPPacketDeserializer {
     }
     ++index
     val stratum = bytes[index++].asUnsignedInt
-    if (stratum >= STRATUM_CLOCK_NOT_SYNCHRONIZED) {
+    if (stratum == 0 || stratum >= STRATUM_CLOCK_NOT_SYNCHRONIZED) {
       return null
     }
     val poll = bytes[index++].asSignedIntToThePowerOf2.seconds
-    val precision = bytes[index++].asSignedIntToThePowerOf2.milliseconds
-    val rootDelay = bytes.sliceArray(index until index + 4).asNTPIntervalToInterval
+    val precision = bytes[index++].asSignedIntToThePowerOf2.seconds
+    val rootDelay = bytes.sliceArray(index until index + 4).interval(signed = true)
     index += 4
-    val rootDispersion = bytes.sliceArray(index until index + 4).asNTPIntervalToInterval
+    val rootDispersion = bytes.sliceArray(index until index + 4).interval(signed = false)
     index += 4
     val referenceIdentifier = bytes.sliceArray(index until index + 4).decodeToString()
     index += 4
@@ -61,14 +62,15 @@ internal class NTPPacketDeserializer {
   private val Byte.asUnsignedInt: Int
     get() = toUByte().toInt()
 
-  private val ByteArray.asNTPIntervalToInterval: Duration
-    get() {
-      var index = 0
-      val seconds = (this[index++].asUnsignedInt shl 8) + this[index++].asUnsignedInt
-      val fraction = ((this[index++].asUnsignedInt shl 8) + this[index].asUnsignedInt)
-        .toDouble() / (1 shl 16) * 1_000
-      return seconds.seconds + fraction.milliseconds
-    }
+  private fun ByteArray.interval(signed: Boolean): Duration {
+    var index = 0
+    val high = if (signed) this[0].toInt() else this[0].asUnsignedInt
+    index++
+    val seconds = (high shl 8) + this[index++].asUnsignedInt
+    val fraction = ((this[index++].asUnsignedInt shl 8) + this[index].asUnsignedInt)
+      .toDouble() / (1 shl 16) * 1_000
+    return seconds.seconds + fraction.milliseconds
+  }
 
   private val Byte.asUnsignedLong: Long
     get() = toUByte().toLong()
@@ -76,7 +78,7 @@ internal class NTPPacketDeserializer {
   private val ByteArray.asNTPTimestamp: NTPTimestamp
     get() {
       var index = 0
-      val ntpMillis = (this[index++].asUnsignedLong shl 56) or
+      val bits = (this[index++].asUnsignedLong shl 56) or
         (this[index++].asUnsignedLong shl 48) or
         (this[index++].asUnsignedLong shl 40) or
         (this[index++].asUnsignedLong shl 32) or
@@ -84,7 +86,7 @@ internal class NTPPacketDeserializer {
         (this[index++].asUnsignedLong shl 16) or
         (this[index++].asUnsignedLong shl 8) or
         this[index].asUnsignedLong
-      return NTPTimestamp(ntpMillis.milliseconds)
+      return NTPTimestamp(bits)
     }
 
   companion object {
