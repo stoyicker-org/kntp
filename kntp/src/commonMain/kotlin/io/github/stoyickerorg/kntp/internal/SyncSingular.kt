@@ -4,26 +4,19 @@ package io.github.stoyickerorg.kntp.internal
 import io.github.stoyickerorg.kntp.NTPServer
 import io.github.stoyickerorg.kntp.NTPVersion
 import io.github.stoyickerorg.kntp.ProtocolFamily
-import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 
 internal class SyncSingular(
   private val ntpServers: Iterable<NTPServer>,
   private val ntpExchangeCoordinator: NTPExchangeCoordinator,
-  private val referenceClock: KotlinXDateTimeSystemClock,
   private val synchronizationResultProcessor: SynchronizationResultProcessor,
   private val hostNameResolver: HostNameResolver = HostNameResolver(),
 ) {
   suspend operator fun invoke() {
-    val selectedResult = ntpServers.map {
-      withContext(currentCoroutineContext()) {
-        async { pickNTPPacketWithShortestRoundTrip(it) }
-      }
-    }.flatMap {
-      it.await()
+    val selectedResult = ntpServers.flatMap {
+      pickNTPPacketWithShortestRoundTrip(it)
     }.filterNotNull()
       .sortedBy { it.clockOffset }
       .run {
@@ -34,8 +27,8 @@ internal class SyncSingular(
         }
       }
     synchronizationResultProcessor.synchronizationResult = SynchronizationResult(
-      selectedResult.run { returnTime + clockOffset },
-      referenceClock.referenceEpochTime,
+      selectedResult.returnTime + selectedResult.clockOffset,
+      selectedResult.returnTime,
     )
   }
 

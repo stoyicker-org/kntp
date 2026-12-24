@@ -29,6 +29,10 @@ class SNTPClient(
   val synchronizationInterval: Duration = 64.seconds,
   val backupFilePath: String? = null,
 ) {
+  init {
+    require(synchronizationInterval.isPositive()) { "Synchronization interval must be positive" }
+  }
+
   private val delegate = SNTPClientImpl(
     ntpServers,
     backupFilePath?.toPath(),
