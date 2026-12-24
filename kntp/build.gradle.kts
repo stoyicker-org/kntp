@@ -1,27 +1,91 @@
 // Modified by kntp contributors.
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
-  id("buildlogic.kotlin.multiplatform.library")
+  alias(libs.plugins.kotlin.multiplatform)
+  alias(libs.plugins.android.library)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.vanniktech.publish)
 }
 
-buildlogicKotlinMultiplatformLibrary {
-  pomDescription = "SNTP client for JVM, Android, native Apple and Kotlin Multiplatform hosts."
-  xCFramework("KNTP")
-}
+group = "io.github.stoyickerorg.kntp"
 
 kotlin {
-  targets.filterIsInstance<KotlinNativeTarget>()
-    .forEach {
-      it.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
+  android {
+    namespace = "io.github.stoyickerorg.kntp"
+    compileSdk = 37
+    minSdk = 21
+    withHostTest {}
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
+  }
+  jvm { compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8) }
+
+  val framework = XCFramework("KNTP")
+  listOf(
+    macosX64(),
+    macosArm64(),
+    iosX64(),
+    iosArm64(),
+    iosSimulatorArm64(),
+    tvosSimulatorArm64(),
+    tvosX64(),
+    tvosArm64(),
+  ).forEach { target ->
+    target.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
+    target.binaries.framework {
+      baseName = "KNTP"
+      isStatic = true
+      binaryOption("bundleId", "io.github.stoyickerorg.kntp")
+      binaryOption("bundleShortVersionString", project.version.toString())
+      binaryOption("bundleVersion", project.version.toString())
+      freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=12.0;" +
+        "minVersion.tvos=12.0;minVersion.macos=11.0"
+      framework.add(this)
     }
+  }
   sourceSets {
+    all { languageSettings.optIn("kotlin.experimental.ExperimentalObjCName") }
+    androidMain.get().kotlin.srcDir("src/jvmMain/kotlin")
     commonTest.dependencies { implementation(kotlin("test")) }
     commonMain.dependencies {
-      implementation(libs.kotlinx.coroutines.core)
+      api(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization.json.okio)
       implementation(libs.okio)
+    }
+  }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+  sourceCompatibility = "1.8"
+  targetCompatibility = "1.8"
+}
+
+mavenPublishing {
+  publishToMavenCentral(automaticRelease = true)
+  signAllPublications()
+  pom {
+    name.set(project.name)
+    description.set("SNTP client for JVM, Android, native Apple and Kotlin Multiplatform hosts.")
+    inceptionYear.set("2023")
+    url.set("https://github.com/stoyickerorg/kntp")
+    developers {
+      developer {
+        id.set("stoyicker")
+        name.set("stoyicker")
+      }
+    }
+    licenses {
+      license {
+        name.set("The Apache License, Version 2.0")
+        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+        distribution.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+      }
+    }
+    scm {
+      connection.set("scm:git:git://github.com/stoyickerorg/kntp.git")
+      developerConnection.set("scm:git:ssh://github.com:stoyickerorg/kntp.git")
+      url.set("https://github.com/stoyickerorg/kntp/tree/main")
     }
   }
 }
