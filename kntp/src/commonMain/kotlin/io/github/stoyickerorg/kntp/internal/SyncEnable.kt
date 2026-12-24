@@ -14,7 +14,7 @@ internal class SyncEnable(
   private val syncDispatcher: CoroutineDispatcher,
   private val syncInterval: Duration,
   private val ntpServers: Iterable<NTPServer>,
-  private val referenceClock: KotlinXDateTimeSystemClock,
+  private val referenceClock: ReferenceClock,
 ) : () -> Unit {
   override operator fun invoke() = with(mutableState) {
     val job = job
