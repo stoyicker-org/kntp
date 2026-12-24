@@ -1,6 +1,8 @@
 // Modified by kntp contributors.
 package io.github.stoyickerorg.kntp.internal
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 
@@ -32,7 +34,8 @@ internal class NTPExchangeCoordinator(
         it.originateEpochTimestamp == ntpPacket.transmitEpochTimestamp &&
           it.transmitEpochTimestamp.bits != 0L
       }?.let { NTPExchangeResult(returnTime, it) }
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
+      currentCoroutineContext().ensureActive()
       null
     } finally {
       ntpUdpSocketOperations.tearDown()

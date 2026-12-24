@@ -80,7 +80,7 @@ internal actual class HostNameResolver {
         value = false
       }
       val addresses = CFHostGetAddressing(cfHost, hasResolved.ptr)
-      addresses.takeIf { hasResolved.value }
+      if (!hasResolved.value) return emptySet()
       addresses ?: return emptySet()
       val count = CFArrayGetCount(addresses)
       val ret = mutableSetOf<String>()
