@@ -24,7 +24,8 @@ kotlin {
   linuxX64()
   linuxArm64()
 
-  val framework = XCFramework("KNTP")
+  val frameworkName = if (providers.gradleProperty("swiftPackage").isPresent) "KNTPCore" else "KNTP"
+  val framework = XCFramework(frameworkName)
   listOf(
     macosX64(),
     macosArm64(),
@@ -37,7 +38,7 @@ kotlin {
   ).forEach { target ->
     target.compilations.getByName("main").cinterops.create("NetworkFrameworkWorkaround")
     target.binaries.framework {
-      baseName = "KNTP"
+      baseName = frameworkName
       isStatic = true
       binaryOption("bundleId", "io.github.stoyickerorg.kntp")
       binaryOption("bundleShortVersionString", project.version.toString())

@@ -30,3 +30,18 @@ in `.scripts/github/check-apple.py` alongside the Kotlin targets.
 
 To reconcile the default branch ruleset after editing `.github/rulesets/main.json`,
 run `.scripts/github/apply-ruleset.sh` as a repository administrator.
+
+## Test the Swift package
+
+On an Apple silicon Mac, run the following from the repository root.
+
+```sh
+./gradlew -PswiftPackage -Pversion=1.0.0 :kntp:assembleKNTPCoreReleaseXCFramework
+ditto kntp/build/XCFrameworks/release/KNTPCore.xcframework KNTPCore.xcframework
+swift test
+python3 .scripts/github/check-apple.py
+```
+
+The SwiftPM product exposes the Swift sources in `Sources/KNTP`. The
+`-PswiftPackage` flag gives the binary its own module name so that Swift callers
+only import `KNTP`. Standalone builds use the original `KNTP` framework name.
