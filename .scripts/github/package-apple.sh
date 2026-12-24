@@ -5,6 +5,9 @@ cp -R kntp/build/XCFrameworks/release/KNTPCore.xcframework .
 cp LICENSE NOTICE KNTPCore.xcframework/
 python3 .scripts/github/check-apple.py
 swift test
+# Build against the local package before pinning the release URL.
+xcodebuild -project samples/swiftui/Clock.xcodeproj -scheme Clock \
+  -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
 ditto -c -k --keepParent KNTPCore.xcframework KNTPCore.xcframework.zip
 CHECKSUM=$(swift package compute-checksum KNTPCore.xcframework.zip)
 export CHECKSUM
