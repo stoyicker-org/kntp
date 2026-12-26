@@ -5,19 +5,19 @@ import kotlin.time.Duration.Companion.milliseconds
 
 // Duration is an inline class. Its encoded Long is not a count of milliseconds.
 @ObjCName("NTPServer")
-class AppleServer(
-  val hostName: String,
-  val queryConnectTimeoutMs: Long = 5_000,
-  val queryReadTimeoutMs: Long = 5_000,
-  val protocolFamilies: Array<ProtocolFamily> = arrayOf(ProtocolFamily.INET),
-  val queriesPerResolvedAddress: Int = 3,
-  val waitBetweenResolvedAddressQueriesMs: Long = 2_000,
-  val ntpVersion: NTPVersion = NTPVersion.FOUR,
-  val maxRootDelayMs: Long = Long.MAX_VALUE,
-  val maxRootDispersionMs: Long = Long.MAX_VALUE,
-  val dnsResolutionTimeoutMs: Long = 30_000,
+class AppleNTPServer(
+  hostName: String,
+  queryConnectTimeoutMs: Long,
+  queryReadTimeoutMs: Long,
+  protocolFamilies: Array<ProtocolFamily>,
+  queriesPerResolvedAddress: Int,
+  waitBetweenResolvedAddressQueriesMs: Long,
+  ntpVersion: NTPVersion,
+  maxRootDelayMs: Long,
+  maxRootDispersionMs: Long,
+  dnsResolutionTimeoutMs: Long,
 ) {
-  internal fun server() = NTPServer(
+  internal val server = NTPServer(
     hostName,
     queryConnectTimeoutMs.milliseconds,
     queryReadTimeoutMs.milliseconds,
@@ -29,38 +29,25 @@ class AppleServer(
     maxRootDispersion = maxRootDispersionMs.milliseconds,
     dnsResolutionTimeout = dnsResolutionTimeoutMs.milliseconds,
   )
-
-  companion object {
-    fun withDefaults(hostName: String) = AppleServer(hostName)
-  }
 }
 
 @ObjCName("SNTPClient")
-class AppleClient(
-  val ntpServers: Array<AppleServer>,
-  val synchronizationIntervalMs: Long,
-  val backupFilePath: String?,
+class AppleSNTPClient(
+  ntpServers: Array<AppleNTPServer>,
+  synchronizationIntervalMs: Long,
+  backupFilePath: String?,
 ) {
   internal val client = SNTPClient(
-    *ntpServers.map { it.server() }.toTypedArray(),
+    *ntpServers.map { it.server }.toTypedArray(),
     synchronizationInterval = synchronizationIntervalMs.milliseconds,
     backupFilePath = backupFilePath,
   )
 
-  val epochTimeOrNullMs: Long? get() = client.epochTimeOrNull?.inWholeMilliseconds
+  val epochTimeMsOrNull: Long? get() = client.epochTimeOrNull?.inWholeMilliseconds
 
   suspend fun epochTimeMs(): Long = client.epochTime().inWholeMilliseconds
 
   fun enableSynchronization() = client.enableSynchronization()
 
   fun disableSynchronization() = client.disableSynchronization()
-
-  companion object {
-    fun synchronizedClient(
-      ntpServers: Array<AppleServer>,
-      synchronizationIntervalMs: Long,
-      backupFilePath: String?,
-    ) = AppleClient(ntpServers, synchronizationIntervalMs, backupFilePath)
-      .apply { enableSynchronization() }
-  }
 }
