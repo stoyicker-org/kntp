@@ -30,6 +30,6 @@ class AppleClockTest {
     assertEquals(Duration.INFINITE, configured.maxRootDelay)
     assertEquals(789.milliseconds, configured.maxRootDispersion)
     assertEquals(456.milliseconds, configured.dnsResolutionTimeout)
-    assertNull(client.epochTimeMsOrNull)
+    assertNull(client.currentEpochTimeMs)
   }
 }

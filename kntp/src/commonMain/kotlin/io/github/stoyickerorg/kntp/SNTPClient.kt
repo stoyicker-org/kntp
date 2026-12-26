@@ -19,7 +19,7 @@ import kotlin.time.Duration.Companion.seconds
  * one being started.
  * @param backupFilePath A path to a file that will be used to save the selected received NTP
  * packets, as well as to read packets before one is available from the network. If `null` then
- * [epochTimeOrNull] is guaranteed to return `null` from program start-up until at least one valid NTP
+ * [currentEpochTime] is guaranteed to return `null` from program start-up until at least one valid NTP
  * packet has been received and processed. If not `null` but writing or reading fail when attempted,
  * program execution will continue as if it had been `null` until the next attempt.
  */
@@ -39,7 +39,7 @@ class SNTPClient(
   /**
    * The calculated epoch time if it has been calculated at least once or null otherwise.
    */
-  val epochTimeOrNull by delegate::epochTimeOrNull
+  val currentEpochTime by delegate::currentEpochTime
 
   /**
    * The calculated epoch time. Suspends the caller until said time has been calculated at least

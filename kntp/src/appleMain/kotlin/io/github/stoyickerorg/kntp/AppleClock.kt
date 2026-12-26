@@ -43,7 +43,7 @@ class AppleSNTPClient(
     backupFilePath = backupFilePath,
   )
 
-  val epochTimeMsOrNull: Long? get() = client.epochTimeOrNull?.inWholeMilliseconds
+  val currentEpochTimeMs: Long? get() = client.currentEpochTime?.inWholeMilliseconds
 
   suspend fun epochTimeMs(): Long = client.epochTime().inWholeMilliseconds
 
