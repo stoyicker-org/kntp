@@ -3,7 +3,11 @@ package io.github.stoyickerorg.kntp
 import kotlin.native.ObjCName
 import kotlin.time.Duration.Companion.milliseconds
 
-// Duration is an inline class. Its encoded Long is not a count of milliseconds.
+/**
+ * Bridges server configuration for Swift and Objective-C callers. Exporting NTPServer directly
+ * would expose Kotlin's internal Duration encoding as Long parameters. This adapter accepts
+ * milliseconds and converts them to Duration before constructing the server.
+ */
 @ObjCName("NTPServer")
 class AppleNTPServer(
   hostName: String,
