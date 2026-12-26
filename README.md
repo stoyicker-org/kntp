@@ -48,7 +48,7 @@ Read `client.currentEpochTime` for the latest estimate or null. In a coroutine,
 Use a timeout if the device may stay offline. Both APIs return time since the Unix
 epoch as a Kotlin Duration.
 
-Use `SNTPClient.synchronizedClient(NTPServer("time.google.com"))` to start
+Use `SynchronizedSNTPClient(NTPServer("time.google.com"))` to start
 polling immediately. Stop it when the client is no longer needed.
 
 Swift and Objective-C use integer milliseconds for all timeouts, intervals and epoch
