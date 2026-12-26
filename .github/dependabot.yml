@@ -1,0 +1,46 @@
+version: 2
+updates:
+  # The root catalog is shared with buildlogic. Keep wrapper upgrades separate.
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 7
+    groups:
+      kotlin-plugins:
+        patterns:
+          - "org.jetbrains.kotlin:*"
+          - "org.jetbrains.kotlin.*"
+      android-build:
+        patterns:
+          - "com.android.tools.build:*"
+          - "com.android.application*"
+          - "com.android.library*"
+      libraries:
+        patterns:
+          - "org.jetbrains.kotlinx:*"
+          - "com.squareup.okio:*"
+        update-types: [minor, patch]
+      android-sample:
+        patterns:
+          - "androidx.*"
+        update-types: [minor, patch]
+
+  # Stagger routine updates to limit contention for macOS runners.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+      day: thursday
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
