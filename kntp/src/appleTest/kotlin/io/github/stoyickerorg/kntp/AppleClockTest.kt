@@ -9,11 +9,27 @@ import kotlin.time.Duration.Companion.milliseconds
 class AppleClockTest {
   @Test
   fun convertsMillisecondsBeforePassingValuesToKotlin() {
-    val server = AppleServer("localhost", queryReadTimeoutMs = 321)
-    val client = AppleClient(arrayOf(server), 64_001, null)
+    val server = AppleNTPServer(
+      hostName = "localhost",
+      queryConnectTimeoutMs = 123,
+      queryReadTimeoutMs = 321,
+      protocolFamilies = arrayOf(ProtocolFamily.INET),
+      queriesPerResolvedAddress = 1,
+      waitBetweenResolvedAddressQueriesMs = 42,
+      ntpVersion = NTPVersion.FOUR,
+      maxRootDelayMs = Long.MAX_VALUE,
+      maxRootDispersionMs = 789,
+      dnsResolutionTimeoutMs = 456,
+    )
+    val client = AppleSNTPClient(arrayOf(server), 64_001, null)
     assertEquals(64_001.milliseconds, client.client.synchronizationInterval)
-    assertEquals(321.milliseconds, client.client.ntpServers.single().queryReadTimeout)
-    assertEquals(Duration.INFINITE, server.server().maxRootDelay)
-    assertNull(client.epochTimeOrNullMs)
+    val configured = client.client.ntpServers.single()
+    assertEquals(123.milliseconds, configured.queryConnectTimeout)
+    assertEquals(321.milliseconds, configured.queryReadTimeout)
+    assertEquals(42.milliseconds, configured.waitBetweenResolvedAddressQueries)
+    assertEquals(Duration.INFINITE, configured.maxRootDelay)
+    assertEquals(789.milliseconds, configured.maxRootDispersion)
+    assertEquals(456.milliseconds, configured.dnsResolutionTimeout)
+    assertNull(client.epochTimeMsOrNull)
   }
 }
