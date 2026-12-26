@@ -43,7 +43,7 @@ Version numbers can be found under [Releases](https://github.com/stoyickerorg/kn
 Create your `SNTPClient` via its constructor. Its API allows you to toggle synchronization (starts
 Construct `SNTPClient(NTPServer("time.google.com"))` with synchronization off.
 Call `enableSynchronization()` to start polling and `disableSynchronization()` to stop.
-Read `client.epochTimeOrNull` for the latest estimate or null. In a coroutine,
+Read `client.currentEpochTime` for the latest estimate or null. In a coroutine,
 `client.epochTime()` suspends until a backup or network result is available.
 Use a timeout if the device may stay offline. Both APIs return time since the Unix
 epoch as a Kotlin Duration.
@@ -52,5 +52,5 @@ Use `SNTPClient.synchronizedClient(NTPServer("time.google.com"))` to start
 polling immediately. Stop it when the client is no longer needed.
 
 Swift and Objective-C use integer milliseconds for all timeouts, intervals and epoch
-values. Use `epochTimeMsOrNull` for a nullable number or await `epochTimeMs()`.
+values. Use `currentEpochTimeMs` for a nullable number or await `epochTimeMs()`.
 For example, pass 64000 for a 64-second synchronization interval.

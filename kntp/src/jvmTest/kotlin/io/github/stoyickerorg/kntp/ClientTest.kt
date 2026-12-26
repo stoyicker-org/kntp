@@ -14,7 +14,7 @@ class ClientTest {
   @Test
   fun unavailableClockCanBeCancelled() = runTest {
     val client = SNTPClient()
-    assertNull(client.epochTimeOrNull)
+    assertNull(client.currentEpochTime)
     val waiter = launch(start = CoroutineStart.UNDISPATCHED) { client.epochTime() }
     assertTrue(waiter.isActive)
     waiter.cancelAndJoin()

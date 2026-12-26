@@ -33,7 +33,7 @@ constructor(
       referenceClock,
     ),
 ) {
-  val epochTimeOrNull: Duration?
+  val currentEpochTime: Duration?
     get() {
       val (synchronizedTime, synchronizedAt) =
         synchronizationResultProcessor.synchronizationResult ?: return null
@@ -41,13 +41,13 @@ constructor(
     }
 
   suspend fun epochTime(): Duration {
-    epochTimeOrNull?.let { return it }
+    currentEpochTime?.let { return it }
     synchronizationResultProcessor.firstSynchronizationLock
       .apply {
         lock()
         unlock()
       }
-    return epochTimeOrNull!!
+    return currentEpochTime!!
   }
 
   fun enableSynchronization() = operationCoordinator.dispatchStartSync()

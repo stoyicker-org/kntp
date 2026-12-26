@@ -11,7 +11,7 @@ internal class MainStateCalculator(
 ) {
   operator fun invoke(synchronizationEnabled: Boolean): MainState = MainState(
     localEpoch = localClock.now().toEpochMilliseconds().milliseconds,
-    synchronizedEpoch = sntpClient.epochTimeOrNull,
+    synchronizedEpoch = sntpClient.currentEpochTime,
     synchronizationEnabled,
   )
 }
