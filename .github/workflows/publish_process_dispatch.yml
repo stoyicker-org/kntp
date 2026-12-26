@@ -11,7 +11,7 @@ jobs:
   ensure-tag-is-on-main:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4.1.6
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -23,7 +23,7 @@ jobs:
       actions: write
       contents: write
     steps:
-      - uses: actions/checkout@v4.1.6
+      - uses: actions/checkout@v7
       - run: |
           git config --local user.name $GITHUB_ACTOR
           git config --local user.email noreply@github.com
