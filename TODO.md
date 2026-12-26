@@ -17,6 +17,9 @@ Keep each independently testable upgrade in a separate PR.
       Multiplatform for the Android, desktop and iOS samples.
 - [ ] Review Xcode, Swift tools, SDKs, deployment targets and native interop.
       Check each supported architecture and retire obsolete workarounds.
+- [ ] Revisit Kotlin Swift export after upgrading Kotlin/Native. Check whether
+      it can replace the Apple adapters while preserving duration semantics,
+      SwiftPM distribution and supported deployment targets.
 - [ ] Upgrade coroutines, datetime, serialization, Okio and test libraries.
       Verify that existing saved clock estimates can still be read.
 - [ ] Update Maven publishing and signing plugins, ktlint, GitHub Actions,
